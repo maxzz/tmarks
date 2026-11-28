@@ -26,13 +26,13 @@ export const moveBookmarksAtom = atom(
 );
 
 /**
- * Ends a drag at a drop target. Inside the tab the items came from, they move. Into another tab they move too, or
- * are copied when Ctrl (Cmd on macOS) is held at release.
+ * Ends a drag at a drop target. The items move, or are copied when Ctrl (Cmd on macOS) is held at release. Inside the
+ * tab the items came from, a move changes the tree in place, and a copy is made the same way as a copy into another tab.
  */
 export const dropBookmarksAtom = atom(
     null,
     (_get, set, { session, target, copy }: { session: DragSession; target: DropTarget; copy: boolean; }) => {
-        if (target.tabId === session.sourceTabId) {
+        if (target.tabId === session.sourceTabId && !copy) {
             set(moveBookmarksAtom, { ids: session.ids, placement: target.placement });
             return;
         }

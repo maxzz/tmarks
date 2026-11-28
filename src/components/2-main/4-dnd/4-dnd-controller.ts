@@ -68,6 +68,7 @@ export const startDragAtom = atom(
         window.addEventListener("pointercancel", onCancel);
         window.addEventListener("blur", onCancel);
         window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("keyup", onKeyUp);
     }
 );
 
@@ -94,6 +95,8 @@ let tabTimer: ReturnType<typeof setTimeout> | null = null;
 let tabTimerTabId: TabId | null = null;
 let scrollElement: HTMLElement | null = null;
 let scrollSpeed = 0;
+/** Whether Ctrl (Cmd on macOS) is held, so the drop is a copy. Shown by the cursor while a drag is active. */
+let copyMode = false;
 
 /** Folder expansion for a folder that is under the pointer. Written by the timer that waits before expanding. */
 const expandFolderAtom = atom(
@@ -125,6 +128,7 @@ function onPointerMove(event: PointerEvent) {
         store.set(dragSessionAtom, { ids: pending.ids, sourceTabId: pending.sourceTabId, label: pending.label });
     }
 
+    syncCopyMode(event);
     refreshDrop();
     updateAutoScroll();
 }
@@ -159,7 +163,30 @@ function onCancel() {
 function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Escape") {
         onCancel();
+        return;
     }
+    syncCopyMode(event);
+}
+
+/** Ctrl or Cmd released in the middle of a drag turns the copy off again, before the pointer is released. */
+function onKeyUp(event: KeyboardEvent) {
+    syncCopyMode(event);
+}
+
+/** While a drag is active, follows the Ctrl (Cmd) key: the cursor shows a plus while it is held. */
+function syncCopyMode(event: { ctrlKey: boolean; metaKey: boolean; }) {
+    if (store.get(dragSessionAtom) !== null) {
+        setCopyMode(event.ctrlKey || event.metaKey);
+    }
+}
+
+/** Shows or hides the copy cursor. The class is set on `html`, and the rule in index.css applies it to every element. */
+function setCopyMode(copy: boolean) {
+    if (copy === copyMode) {
+        return;
+    }
+    copyMode = copy;
+    document.documentElement.classList.toggle("dnd-copy", copy);
 }
 
 //---------------------------------------------------------------------------
@@ -375,11 +402,13 @@ function resetPointerTracking() {
     window.removeEventListener("pointercancel", onCancel);
     window.removeEventListener("blur", onCancel);
     window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
     clearExpandTimer();
     clearTabTimer();
     cancelFrame(autoScrollStep);
     scrollElement = null;
     scrollSpeed = 0;
+    setCopyMode(false);
 }
 
 /** After a drag, the click that the browser sends on release must not select the row or open the item. */

@@ -278,6 +278,10 @@ export const transferItemsAtom = atom(
 
         const verb = mode === "move" ? "Moved" : "Copied";
         const count = inserted.newIds.length === 1 ? "1 item" : `${inserted.newIds.length} items`;
+        if (sourceTabId === targetTabId) {
+            notice.success(`${verb} ${count}.`);
+            return inserted.newIds;
+        }
         const other = tabTitleOf(get, intoShown ? sourceTabId : targetTabId);
         notice.success(`${verb} ${count} ${intoShown ? "from" : "to"} "${other}".`);
         return inserted.newIds;
