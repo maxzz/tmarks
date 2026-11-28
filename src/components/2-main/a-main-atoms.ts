@@ -4,10 +4,11 @@ import { navigateTreeKeyAtom, requestDeleteSelectedAtom, startEditSelectedAtom }
 import { clipboardShortcutAtom, clipboardShortcutOf } from "./5-clipboard/2-clipboard-keys";
 import { runHistoryCommandAtom } from "@/store/history/1-history-atoms";
 import { historyCommandOf } from "@/store/history/0-history-logic";
+import { navigationCommandOf, runNavigationCommandAtom } from "@/store/navigation";
 
 /**
  * Keyboard handling for the bookmarks area (attached to the element that wraps the panels).
- * Ctrl+Z and Ctrl+Y undo and redo, F2 edits the selection, Delete/Backspace asks to delete it, and the arrows navigate the tree.
+ * Ctrl+Z and Ctrl+Y undo and redo, Alt+Left/Right/Up go back, forward and up, F2 edits the selection, Delete/Backspace asks to delete it, and the arrows navigate the tree.
  */
 export const bookmarksKeyDownAtom = atom(
     null,
@@ -31,6 +32,13 @@ export const bookmarksKeyDownAtom = atom(
         if (historyCommand) {
             event.preventDefault();
             set(runHistoryCommandAtom, historyCommand);
+            return;
+        }
+
+        const navigationCommand = navigationCommandOf(event);
+        if (navigationCommand) {
+            event.preventDefault();
+            set(runNavigationCommandAtom, navigationCommand);
             return;
         }
 
