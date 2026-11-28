@@ -167,3 +167,10 @@
         @apply font-sans;
     }
 }
+
+/* A drag-and-drop copy (see src/components/2-main/4-dnd/4-dnd-controller.ts) shows an arrow with a plus at its
+   bottom-right. The rule is not in a layer and is !important, so it overrides the cursor classes of the elements. */
+html.dnd-copy,
+html.dnd-copy * {
+    cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M2 2v20l5.4-5.2 3.4 7.6 3.2-1.4-3.4-7.4h7z' fill='white' stroke='black' stroke-width='1.3' stroke-linejoin='round'/><path d='M23 18v9M18.5 22.5h9' stroke='white' stroke-width='5'/><path d='M23 18v9M18.5 22.5h9' stroke='rgb(21,128,61)' stroke-width='2.4'/></svg>") 2 2, copy !important;
+}
