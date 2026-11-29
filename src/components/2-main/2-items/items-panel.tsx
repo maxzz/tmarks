@@ -4,7 +4,7 @@ import { classNames } from "@/utils";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
 import { appSettings } from "@/store/1-ui-settings";
 import { type BookmarkId, type BookmarkNode } from "@/store/store/9-bookmark-types";
-import { currentFolderIdAtom, currentFolderNodeAtom, currentItemIdsAtom, isSelectedAtom, nodeAtom, viewModeAtom } from "@/store/store/a-bookmarks-atoms";
+import { currentFolderIdAtom, currentItemIdsAtom, isSelectedAtom, nodeAtom, viewModeAtom } from "@/store/store/a-bookmarks-atoms";
 import { clickItemAtom, openFolderAtom } from "@/store/store/a-bookmarks-actions";
 import { BookmarkContextMenu } from "../3-context-menu/0-context-menu";
 import { PanelContextMenu } from "../3-context-menu/1-panel-context-menu";
@@ -32,8 +32,6 @@ export function Panel_Items() {
         // tabIndex lets a click on empty space focus the panel, so the selection keeps its focused look.
         <PanelContextMenu scope="items">
             <div tabIndex={-1} className="group/items h-full min-h-0 outline-none flex flex-col">
-                <ItemsPanelHeader count={itemIds.length} />
-    
                 {/* The empty folder is a drop target: a drop here adds to the shown folder (see 4-dnd). */}
                 {itemIds.length === 0
                     ? (
@@ -67,17 +65,6 @@ export function Panel_Items() {
                 }
             </div>
         </PanelContextMenu>
-    );
-}
-
-function ItemsPanelHeader({ count }: { count: number; }) {
-    const folder = useAtomValue(currentFolderNodeAtom);
-
-    return (
-        <div className="px-3 py-2 bg-muted/30 border-b flex items-center justify-between gap-2">
-            <span className="min-w-0 text-sm font-semibold truncate">{folder?.title || "(untitled)"}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{count} {count === 1 ? "item" : "items"}</span>
-        </div>
     );
 }
 
