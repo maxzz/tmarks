@@ -4,6 +4,7 @@ import { ClipboardPaste, Copy, Download, ExternalLink, Pencil, Scissors, Trash }
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { nodeAtom } from "@/store/store/a-bookmarks-atoms";
+import { rightClickItemAtom } from "@/store/store/a-bookmarks-actions";
 import { openBookmarkLink } from "../0-all-main/8-bookmark-ui-helpers";
 import { clipboardAtom } from "../5-clipboard/1-clipboard-atoms";
 import {
@@ -26,10 +27,14 @@ export type BookmarkContextScope = "tree" | "items";
 /** Wraps one row or card. The wrapped element is the trigger, so right-clicking it opens this item's menu. */
 export function BookmarkContextMenu({ id, scope, children }: { id: BookmarkId; scope: BookmarkContextScope; children: ReactNode; }) {
     const restoreFocus = useSetAtom(restoreFocusAfterContextMenuAtom);
+    const rightClick = useSetAtom(rightClickItemAtom);
 
     return (
-        <ContextMenu>
-            <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+        // Not modal: with a modal menu, Radix blocks pointer events outside it, so the first click on another item would
+        // only close the menu. Non-modal, that click closes the menu and also selects the clicked item.
+        <ContextMenu modal={false}>
+            {/* Radix runs this handler before it opens the menu, so the row is selected when the menu reads the selection. */}
+            <ContextMenuTrigger asChild onContextMenu={() => rightClick({ id, scope })}>{children}</ContextMenuTrigger>
 
             <ContextMenuContent onCloseAutoFocus={(e) => { e.preventDefault(); restoreFocus(); }}>
                 {/* Read only while open: Radix mounts the content only when the menu is shown. */}

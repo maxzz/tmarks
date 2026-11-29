@@ -186,6 +186,25 @@ export const clickItemAtom = atom(
     }
 );
 
+/**
+ * Right-click on a row or card, before its context menu opens. As in Windows Explorer, a row that is already part of
+ * its panel's selection keeps the whole selection, so the menu acts on all of it. Any other row becomes the selection
+ * on its own. The panel bookkeeping is the same as for a click.
+ */
+export const rightClickItemAtom = atom(
+    null,
+    (get, set, click: { id: BookmarkId; scope: "tree" | "items"; }) => {
+        const selected = get(click.scope === "tree" ? treeSelectedIdsAtom : itemSelectedIdsAtom);
+        if (!selected.has(click.id)) {
+            set(clickItemAtom, { ...click, ctrl: false, shift: false });
+            return;
+        }
+
+        set(selectionPanelAtom, click.scope);
+        set(pinnedFolderAtom, click.scope === "items" ? { id: get(currentFolderIdAtom) } : null);
+    }
+);
+
 /** Clears the selection in both panels. */
 function clearAllSelection(set: Setter) {
     set(treeSelectedIdAtom, null);

@@ -62,7 +62,7 @@ function TreeRow({ id, depth }: { id: BookmarkId; depth: number; }) {
                     className={classNames(
                         "pr-2 py-1 hover:bg-muted flex items-center gap-1.5 cursor-default",
                         isSelected
-                            ? "outline -outline-offset-1 outline-border text-foreground bg-muted group-focus-within/tree:bg-primary/15 group-focus-within/tree:outline-primary/40 group-focus-within/tree:hover:bg-primary/15"
+                            ? "outline -outline-offset-1 outline-border text-foreground bg-muted tree-panel-active:bg-primary/15 tree-panel-active:outline-primary/40 tree-panel-active:hover:bg-primary/15"
                             : "outline-none",
                         (isDragged || isCut) && "opacity-50",
                     )}

@@ -18,7 +18,8 @@ export function PanelContextMenu({ scope, children }: { scope: BookmarkContextSc
     const restoreFocus = useSetAtom(restoreFocusAfterContextMenuAtom);
 
     return (
-        <ContextMenu>
+        // Not modal, so a click on an item in the panel selects it at once (see BookmarkContextMenu).
+        <ContextMenu modal={false}>
             <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 
             <ContextMenuContent onCloseAutoFocus={(e) => { e.preventDefault(); restoreFocus(); }}>
