@@ -8,6 +8,9 @@ import { Header } from '../1-header';
 import { MainBody } from '../2-main';
 import { TabsArea } from '../2-main/6-tabs/0-tabs-area';
 import { Section3_Footer } from '../3-footer';
+import { ViewModeToggle } from '../1-header/6-view-mode-toggle';
+import { ButtonOptions } from '../1-header/7-btn-options';
+import { ButtonThemeToggle } from '../1-header/8-btn-theme-toggle';
 
 export function App() {
     return (<>
@@ -26,7 +29,11 @@ export function App() {
                     </TabsArea>
                 </div>
 
-                <Section3_Footer />
+                <Section3_Footer>
+                    <ViewModeToggle />
+                    <ButtonOptions />
+                    <ButtonThemeToggle />
+                </Section3_Footer>
             </main>
         </AppPages>
     </>);
