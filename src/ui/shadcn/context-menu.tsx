@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react"; // 05.09.26
+import { type ComponentProps } from "react"; // 05.09.26, 11.29.26
 import { cn } from "@/utils/classnames";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
@@ -271,7 +271,7 @@ export function ContextMenuSeparator({ className, ...rest }: ComponentProps<type
     return (
         <ContextMenuPrimitive.Separator
             data-slot="context-menu-separator"
-            className={cn("-mx-1 my-1 h-px bg-border", className)}
+            className={cn("-mx-1 my-1 h-0 border-t border-border", className)}
             {...rest}
         />
     );
