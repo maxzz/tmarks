@@ -78,15 +78,12 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
 
         <ContextMenuItem onSelect={() => cut(target)}>
             Cut
-            <ContextMenuShortcut>Ctrl+X</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => copy(target)}>
             Copy
-            <ContextMenuShortcut>Ctrl+C</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem disabled={clipboard === null} onSelect={() => paste(id)}>
             Paste
-            <ContextMenuShortcut>Ctrl+V</ContextMenuShortcut>
         </ContextMenuItem>
 
         <ContextMenuSeparator />
