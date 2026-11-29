@@ -1,7 +1,7 @@
 import { atom, getDefaultStore, type Getter } from "jotai";
 import { type PointerEvent as ReactPointerEvent } from "react";
 import { cancelFrame, frame } from "motion/react";
-import { type BookmarkId } from "@/store/store/9-bookmark-types";
+import { type BookmarkId, type BookmarkNode } from "@/store/store/9-bookmark-types";
 import {
     bookmarkNodesAtom,
     bookmarkRootIdsAtom,
@@ -16,7 +16,7 @@ import {
 import { activateTabAtom, activeTabIdAtom, type TabId, tabHeaderDropPlacementAtom } from "@/store/tabs";
 import { resolvePlacement } from "@/store/tabs/0-tabs-logic";
 import { type DndZone, type DragSession, type DropPlacement, type DropRect, type DropTarget } from "./0-dnd-types";
-import { placementAt, planMove } from "./1-dnd-logic";
+import { isInsideLevel, placementAt, planMove } from "./1-dnd-logic";
 import { previewX, previewY } from "./2-dnd-motion-values";
 import { dragSessionAtom, dropTargetAtom } from "./2-dnd-atoms";
 import { dropBookmarksAtom } from "./3-dnd-move-atoms";
@@ -36,6 +36,8 @@ const SCROLL_EDGE_PX = 48;
 const SCROLL_MAX_PX_PER_FRAME = 16;
 /** Offset of the preview from the pointer, so the drop target under the pointer stays visible. */
 const PREVIEW_OFFSET_PX = 12;
+/** Indent of one tree level, in rem. Must match the row padding in `tree-panel.tsx`. */
+const TREE_INDENT_REM = 0.75;
 
 /** Press on a row, passed from the row's `onPointerDown`. */
 export interface DragPress {
@@ -216,7 +218,7 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
     }
 
     const box = el.getBoundingClientRect();
-    const rect: DropRect = { left: box.left, top: box.top, width: box.width, height: box.height };
+    let rect: DropRect = { left: box.left, top: box.top, width: box.width, height: box.height };
 
     if (el.dataset.dndTarget === "tab") {
         const tabId = el.dataset.dndTabId;
@@ -230,6 +232,7 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
     const shownTabId = store.get(activeTabIdAtom);
 
     let placement: DropPlacement;
+    let indentX: number | undefined;
     if (el.dataset.dndTarget === "panel") {
         // The tree's background is the top level. The items panel has a background target only when its folder is
         // empty (its list has no background target, so the space around the rows takes no drop). When no folder is
@@ -248,14 +251,53 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
             ? (x - rect.left) / (rect.width || 1)
             : (y - rect.top) / (rect.height || 1);
         const where = placementAt(node.kind, pos);
-        placement = where === "into" ? { kind: "into", folderId: node.id } : { kind: where, anchorId: node.id };
+        if (where === "into") {
+            placement = { kind: "into", folderId: node.id };
+        } else if (zone === "tree") {
+            const line = treeLine(el, node, where, x);
+            placement = line.placement;
+            rect = line.rect;
+            indentX = line.indentX;
+        } else {
+            placement = { kind: where, anchorId: node.id };
+        }
     }
 
     // Items from another tab are copied in as new items, so only the place itself needs to exist here.
     const allowed = session.sourceTabId === shownTabId
         ? planMove(nodes, session.ids, placement) !== null
         : resolvePlacement({ nodes, rootIds: store.get(bookmarkRootIdsAtom) }, placement) !== null;
-    return allowed ? { placement, rect, axis, zone, tabId: shownTabId } : null;
+    return allowed ? { placement, rect, axis, zone, tabId: shownTabId, indentX } : null;
+}
+
+/** Where a before/after line goes in the tree. It is in the row's own level, under the row's visible children too. */
+interface TreeLine {
+    placement: DropPlacement;
+    rect: DropRect;
+    /** The x where the line starts: the indent of the level the items go to. */
+    indentX: number;
+}
+
+/**
+ * Tree rows only. The line starts at the indent of the row's level. Below the last child of a folder, the pointer
+ * moved left drops after that child (inside the folder), and moved right drops after the folder (at its level).
+ */
+function treeLine(el: HTMLElement, node: BookmarkNode, where: "before" | "after", pointerX: number): TreeLine {
+    const row = el.getBoundingClientRect();
+    const rowIndentX = row.left + parseFloat(getComputedStyle(el).paddingLeft);
+    const stepPx = parseFloat(getComputedStyle(document.documentElement).fontSize) * TREE_INDENT_REM;
+
+    // The row's subtree ends at the bottom of its last visible child. A `before` line only needs the row's top.
+    const subtreeBox = el.closest<HTMLElement>("[data-dnd-subtree]")?.getBoundingClientRect();
+    const bottom = where === "after" && subtreeBox ? subtreeBox.bottom : row.bottom;
+    const rect: DropRect = { left: row.left, top: row.top, width: row.width, height: bottom - row.top };
+
+    const isLastChild = node.parentId !== null && store.get(childFolderIdsAtom(node.parentId)).at(-1) === node.id;
+    if (where === "after" && node.parentId !== null && isLastChild && !isInsideLevel(pointerX, rowIndentX, stepPx)) {
+        // Same bottom, since the folder's subtree ends with this child. The line starts one level to the left.
+        return { placement: { kind: "after", anchorId: node.parentId }, rect, indentX: rowIndentX - stepPx };
+    }
+    return { placement: { kind: where, anchorId: node.id }, rect, indentX: rowIndentX };
 }
 
 /** Stores the target only when it changed, so the indicator is not redrawn on every pointer move. */

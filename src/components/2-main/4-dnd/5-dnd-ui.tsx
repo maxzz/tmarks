@@ -80,5 +80,7 @@ function indicatorGeometry(target: DropTarget): { left: number; top: number; wid
     if (target.axis === "x") {
         return { left: before ? left - 1 : left + width - 1, top, width: 2, height };
     }
-    return { left, top: before ? top - 1 : top + height - 1, width, height: 2 };
+    // A tree line starts at the indent of its level, and runs to the row's right edge.
+    const startX = target.indentX ?? left;
+    return { left: startX, top: before ? top - 1 : top + height - 1, width: left + width - startX, height: 2 };
 }

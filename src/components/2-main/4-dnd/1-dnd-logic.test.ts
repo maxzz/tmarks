@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type BookmarkFolder, type BookmarkLink, type BookmarkNodes } from "@/store/store/9-bookmark-types";
-import { applyMove, normalizeDragIds, placementAt, planMove } from "./1-dnd-logic";
+import { applyMove, isInsideLevel, normalizeDragIds, placementAt, planMove } from "./1-dnd-logic";
 
 // Tree used by the tests:
 //   A (folder)            top level
@@ -45,6 +45,18 @@ describe("placementAt", () => {
     it("splits a link in half", () => {
         expect(placementAt("link", 0.3)).toBe("before");
         expect(placementAt("link", 0.7)).toBe("after");
+    });
+});
+
+describe("isInsideLevel", () => {
+    // Child indent 18px, parent indent 6px, one level 12px: the middle is at 12px.
+    it("picks the child's level to the left of the middle between the two indents", () => {
+        expect(isInsideLevel(10, 18, 12)).toBe(true);
+    });
+
+    it("picks the parent's level from the middle on, including at the child's indent", () => {
+        expect(isInsideLevel(14, 18, 12)).toBe(false);
+        expect(isInsideLevel(18, 18, 12)).toBe(false);
     });
 });
 
