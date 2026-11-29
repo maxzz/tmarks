@@ -8,8 +8,8 @@ import { focusBookmarksArea } from "../0-all-main/8-bookmark-ui-helpers";
 
 //---------------------------------------------------------------------------
 // Context-menu actions. Each one is a Jotai write atom, so the menu components only call `set` and hold no state.
-// The menu does not change the selection. Selecting a folder in the right panel would open it and remove the
-// row that was right-clicked, so the menu acts on the clicked item (or on the whole selection, see below).
+// A right-click selects the row first (rightClickItemAtom), so the menu acts on the selection of that panel.
+// The menu itself does not change the selection.
 
 /** The row a menu was opened on, and the panel it is in. The menu acts on that panel's selection. */
 export interface ContextTarget {
@@ -19,8 +19,9 @@ export interface ContextTarget {
 
 /**
  * The items a menu command acts on: the whole selection of the clicked row's panel when the row is part of it,
- * otherwise only the clicked item. Each panel has its own selection (see a-bookmarks-atoms.ts), so a menu in the
- * tree never acts on items selected in the right panel, and the other way round.
+ * otherwise only the clicked item. A right-click has already selected the row, so this is normally the selection.
+ * Each panel has its own selection (see a-bookmarks-atoms.ts), so a menu in the tree never acts on items selected
+ * in the right panel, and the other way round.
  */
 function contextItemIds(get: Getter, target: ContextTarget): BookmarkId[] {
     const selected = get(target.scope === "tree" ? treeSelectedIdsAtom : itemSelectedIdsAtom);
