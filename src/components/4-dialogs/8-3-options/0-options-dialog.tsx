@@ -26,9 +26,25 @@ export function OptionsDialog() {
                 <div className="px-4 py-4 flex flex-col gap-4">
                     <WelcomeTransitionSelect />
                     <ShowItemUrlsSwitch />
+                    <ShowStatusBarSwitch />
                 </div>
             </DialogContent>
         </Dialog>
+    );
+}
+
+function ShowStatusBarSwitch() {
+    const { showStatusBar } = useSnapshot(appSettings);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={id}>
+                Show status bar on the main page
+            </Label>
+
+            <Switch id={id} checked={showStatusBar} onCheckedChange={(checked) => { appSettings.showStatusBar = checked; }} />
+        </div>
     );
 }
 
