@@ -23,6 +23,15 @@ export function placementAt(kind: BookmarkNode["kind"], pos: number): "before" |
     return pos < 0.5 ? "before" : "after";
 }
 
+/**
+ * In the tree, the pointer below the last visible row of an expanded folder can mean two levels: the folder's level
+ * (after the folder) or the child's level (after the last child). `childIndentX` is where the child's indent starts and
+ * `stepPx` is one indent level. The pointer left of the middle between the two indents means the folder's level.
+ */
+export function isLeftOfMiddle(pointerX: number, childIndentX: number, stepPx: number): boolean {
+    return pointerX < childIndentX - stepPx / 2;
+}
+
 /** Keeps the dragged items that are not inside another dragged item. Those inside a dragged folder move with it. */
 export function normalizeDragIds(nodes: BookmarkNodes, ids: BookmarkId[]): BookmarkId[] {
     const picked = new Set(ids.filter((id) => nodes[id] !== undefined));

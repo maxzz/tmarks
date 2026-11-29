@@ -55,7 +55,8 @@ function TreeRow({ id, depth }: { id: BookmarkId; depth: number; }) {
     const hasChildren = childFolderIds.length > 0;
 
     return (
-        <div role="none">
+        // The row and its visible children. The drop indicator measures it to sit under the last visible row.
+        <div role="none" data-dnd-subtree>
             <BookmarkContextMenu id={id} scope="tree">
                 <div
                     className={classNames(
@@ -97,7 +98,10 @@ function TreeRow({ id, depth }: { id: BookmarkId; depth: number; }) {
                         : <span className="shrink-0 size-4" />
                     }
 
-                    <ItemPreview node={node} className="size-4" glyphClassName="size-[90%]" open={isExpanded} />
+                    {/* The icon's left edge is where a drop indicator starts (see 4-dnd). */}
+                    <span data-dnd-icon className="shrink-0 flex">
+                        <ItemPreview node={node} className="size-4" glyphClassName="size-[90%]" open={isExpanded} />
+                    </span>
 
                     <span className="min-w-0 truncate">{node.title || "(untitled)"}</span>
                 </div>

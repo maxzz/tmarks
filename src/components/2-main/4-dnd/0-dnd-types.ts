@@ -27,6 +27,8 @@ export interface DropTarget {
     rect: DropRect;
     /** `y` for rows in a column, `x` for grid cards. Decides whether `before`/`after` is a line above/below or left/right. */
     axis: "x" | "y";
+    /** Tree rows only: the x where the indicator starts, the icon's left edge of the level the items go to. */
+    indentX?: number;
     /** The panel the target is in. A collapsed tree folder under the pointer expands after a short delay. */
     zone: DndZone;
     /** The tab whose document `placement` refers to. When it is not the drag's source tab, the drop is a transfer. */
