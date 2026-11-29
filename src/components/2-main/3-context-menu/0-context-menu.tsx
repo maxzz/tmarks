@@ -30,7 +30,9 @@ export function BookmarkContextMenu({ id, scope, children }: { id: BookmarkId; s
     const rightClick = useSetAtom(rightClickItemAtom);
 
     return (
-        <ContextMenu>
+        // Not modal: with a modal menu, Radix blocks pointer events outside it, so the first click on another item would
+        // only close the menu. Non-modal, that click closes the menu and also selects the clicked item.
+        <ContextMenu modal={false}>
             {/* Radix runs this handler before it opens the menu, so the row is selected when the menu reads the selection. */}
             <ContextMenuTrigger asChild onContextMenu={() => rightClick({ id, scope })}>{children}</ContextMenuTrigger>
 
