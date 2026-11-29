@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { BookmarkPlus, ClipboardPaste, FolderPlus, Plus, Upload } from "lucide-react";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { currentFolderIdAtom } from "@/store/store/a-bookmarks-atoms";
 import { openImportPickerAtom } from "@/store/store/a-bookmarks-actions";
 import { newTabAtom } from "@/store/tabs";
@@ -44,12 +43,10 @@ function PanelContextMenuItems({ scope }: { scope: BookmarkContextScope; }) {
 
     return (<>
         <ContextMenuItem disabled={!hasPlace} onSelect={() => startNewItem({ kind: "folder", scope })}>
-            <FolderPlus />
             Add new folder
         </ContextMenuItem>
         {scope === "items" && (
             <ContextMenuItem disabled={!hasPlace} onSelect={() => startNewItem({ kind: "link", scope })}>
-                <BookmarkPlus />
                 Add new bookmark
             </ContextMenuItem>
         )}
@@ -57,18 +54,17 @@ function PanelContextMenuItems({ scope }: { scope: BookmarkContextScope; }) {
         <ContextMenuSeparator />
 
         <ContextMenuItem disabled={!canPaste} onSelect={() => paste(scope)}>
-            <ClipboardPaste />
             {scope === "tree" ? "Paste at the top level" : "Paste"}
+            {/* In the tree, Ctrl+V pastes into the shown folder, not the top level, so only the right panel shows it. */}
+            {scope === "items" && <ContextMenuShortcut>Ctrl+V</ContextMenuShortcut>}
         </ContextMenuItem>
 
         <ContextMenuSeparator />
 
         <ContextMenuItem onSelect={() => openImportPicker()}>
-            <Upload />
             Import bookmarks…
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => newTab()}>
-            <Plus />
             New tab
         </ContextMenuItem>
     </>);
