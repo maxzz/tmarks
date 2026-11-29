@@ -1,5 +1,5 @@
 import { type ComponentProps } from "react";
-import css from "@/assets/styles/loader.module.css";
+import css from "./loader.module.css";
 import { classNames } from "@/utils";
 
 export function BarsLoader({ className, ...rest }: ComponentProps<'div'>) {

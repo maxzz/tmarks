@@ -1,6 +1,6 @@
 import { type ComponentPropsWithoutRef } from "react";
 import { classNames } from "@/utils";
-import css from "@/assets/styles/1-wait.module.css";
+import css from "./1-wait.module.css";
 
 export function Spinner({ className, blockClasses, ...rest }: { blockClasses: string; } & ComponentPropsWithoutRef<'div'>) {
     return (

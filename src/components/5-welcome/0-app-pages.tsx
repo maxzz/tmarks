@@ -8,9 +8,9 @@ import { AppLogo } from './2-app-logo';
 import { WelcomePieces } from './3-welcome-pieces';
 import { MainPage, mainPageAtom, TRANSITION_TYPE_TO_MAIN, TRANSITION_TYPE_TO_WELCOME, welcomeSplitAtom } from './a-ui-app-page';
 
-import '@/assets/styles/c-view-transitions.css';
-import '@/assets/styles/c-view-transitions-doors.css';
-import "@/assets/styles/c-welcome-bkg.css";
+import './c-view-transitions.css';
+import './c-view-transitions-doors.css';
+import "./c-welcome-bkg.css";
 
 export function AppPages({ children }: { children: ReactNode; }) {
     const mainPage = useAtomValue(mainPageAtom);
@@ -33,7 +33,7 @@ export function AppPages({ children }: { children: ReactNode; }) {
     );
 }
 
-// View Transition classes (see assets/styles/c-view-transitions*.css), selected by the transition type set in navigateToPageAtom
+// View Transition classes (see 5-welcome/c-view-transitions*.css), selected by the transition type set in navigateToPageAtom
 const MAIN_VT_CLASSES: Record<WelcomeTransition, { enter: ViewTransitionClass; exit: ViewTransitionClass; }> = {
     quadrants: {
         enter: { [TRANSITION_TYPE_TO_MAIN]: 'vt-main-reveal', default: 'none' },
