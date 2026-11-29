@@ -16,7 +16,7 @@ import {
 import { activateTabAtom, activeTabIdAtom, type TabId, tabHeaderDropPlacementAtom } from "@/store/tabs";
 import { resolvePlacement } from "@/store/tabs/0-tabs-logic";
 import { type DndZone, type DragSession, type DropPlacement, type DropRect, type DropTarget } from "./0-dnd-types";
-import { isInsideLevel, placementAt, planMove } from "./1-dnd-logic";
+import { isLeftOfMiddle, placementAt, planMove } from "./1-dnd-logic";
 import { previewX, previewY } from "./2-dnd-motion-values";
 import { dragSessionAtom, dropTargetAtom } from "./2-dnd-atoms";
 import { dropBookmarksAtom } from "./3-dnd-move-atoms";
@@ -251,13 +251,13 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
             ? (x - rect.left) / (rect.width || 1)
             : (y - rect.top) / (rect.height || 1);
         const where = placementAt(node.kind, pos);
-        if (where === "into") {
-            placement = { kind: "into", folderId: node.id };
-        } else if (zone === "tree") {
+        if (zone === "tree") {
             const line = treeLine(el, node, where, x);
             placement = line.placement;
             rect = line.rect;
             indentX = line.indentX;
+        } else if (where === "into") {
+            placement = { kind: "into", folderId: node.id };
         } else {
             placement = { kind: where, anchorId: node.id };
         }
@@ -270,34 +270,44 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
     return allowed ? { placement, rect, axis, zone, tabId: shownTabId, indentX } : null;
 }
 
-/** Where a before/after line goes in the tree. It is in the row's own level, under the row's visible children too. */
+/** Where a tree drop goes, and where its indicator is drawn. The indicator's left edge is `indentX`. */
 interface TreeLine {
     placement: DropPlacement;
     rect: DropRect;
-    /** The x where the line starts: the indent of the level the items go to. */
+    /** The x where the line or box starts: the indent of the level the items go to. */
     indentX: number;
 }
 
 /**
- * Tree rows only. The line starts at the indent of the row's level. Below the last child of a folder, the pointer
- * moved left drops after that child (inside the folder), and moved right drops after the folder (at its level).
+ * Tree rows only. The indicator starts at the indent of the level the items go to. Below the last visible row of an
+ * expanded folder, the pointer left of the middle goes after that folder (at the folder's level), and right of it
+ * goes after the last child (at the child's level).
  */
-function treeLine(el: HTMLElement, node: BookmarkNode, where: "before" | "after", pointerX: number): TreeLine {
+function treeLine(el: HTMLElement, node: BookmarkNode, where: ReturnType<typeof placementAt>, pointerX: number): TreeLine {
     const row = el.getBoundingClientRect();
     const rowIndentX = row.left + parseFloat(getComputedStyle(el).paddingLeft);
     const stepPx = parseFloat(getComputedStyle(document.documentElement).fontSize) * TREE_INDENT_REM;
 
-    // The row's subtree ends at the bottom of its last visible child. A `before` line only needs the row's top.
+    // The row's subtree ends at the bottom of its last visible child. A `before` line or an `into` box only needs the row.
     const subtreeBox = el.closest<HTMLElement>("[data-dnd-subtree]")?.getBoundingClientRect();
     const bottom = where === "after" && subtreeBox ? subtreeBox.bottom : row.bottom;
     const rect: DropRect = { left: row.left, top: row.top, width: row.width, height: bottom - row.top };
 
-    const isLastChild = node.parentId !== null && store.get(childFolderIdsAtom(node.parentId)).at(-1) === node.id;
-    if (where === "after" && node.parentId !== null && isLastChild && !isInsideLevel(pointerX, rowIndentX, stepPx)) {
-        // Same bottom, since the folder's subtree ends with this child. The line starts one level to the left.
+    if (where === "after" && node.parentId !== null && isLastVisibleRow(node) && isLeftOfMiddle(pointerX, rowIndentX, stepPx)) {
+        // The folder's subtree ends with this row, so the bottom is the same. The line starts one level to the left.
         return { placement: { kind: "after", anchorId: node.parentId }, rect, indentX: rowIndentX - stepPx };
     }
-    return { placement: { kind: where, anchorId: node.id }, rect, indentX: rowIndentX };
+
+    const placement: DropPlacement = where === "into" ? { kind: "into", folderId: node.id } : { kind: where, anchorId: node.id };
+    return { placement, rect, indentX: rowIndentX };
+}
+
+/** True when the row is the last row shown under its folder: the last child, and not expanded to show its own children. */
+function isLastVisibleRow(node: BookmarkNode): boolean {
+    if (node.parentId === null || store.get(childFolderIdsAtom(node.parentId)).at(-1) !== node.id) {
+        return false;
+    }
+    return !(store.get(expandedIdsAtom).has(node.id) && store.get(childFolderIdsAtom(node.id)).length > 0);
 }
 
 /** Stores the target only when it changed, so the indicator is not redrawn on every pointer move. */

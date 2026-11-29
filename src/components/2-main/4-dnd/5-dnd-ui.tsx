@@ -68,19 +68,24 @@ function DropIndicator() {
     );
 }
 
-/** Screen box of the indicator. A `before`/`after` line sits on the row's edge, 2px thick. */
+/**
+ * Screen box of the indicator. A `before`/`after` line sits on the row's edge, 2px thick. In the tree, the box and the
+ * line both start at the indent of the level the items go to (`indentX`), so they line up with the tree's rows.
+ */
 function indicatorGeometry(target: DropTarget): { left: number; top: number; width: number; height: number; } {
     const { left, top, width, height } = target.rect;
     const { kind } = target.placement;
-    if (kind === "into" || kind === "end") {
+    const startX = target.indentX ?? left;
+    if (kind === "end") {
         return { left, top, width, height };
+    }
+    if (kind === "into") {
+        return { left: startX, top, width: left + width - startX, height };
     }
 
     const before = kind === "before";
     if (target.axis === "x") {
         return { left: before ? left - 1 : left + width - 1, top, width: 2, height };
     }
-    // A tree line starts at the indent of its level, and runs to the row's right edge.
-    const startX = target.indentX ?? left;
     return { left: startX, top: before ? top - 1 : top + height - 1, width: left + width - startX, height: 2 };
 }

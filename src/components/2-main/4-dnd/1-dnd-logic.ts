@@ -24,11 +24,11 @@ export function placementAt(kind: BookmarkNode["kind"], pos: number): "before" |
 }
 
 /**
- * In the tree, the pointer below the last child of a folder can mean two places: after that child (inside the folder),
- * or after the folder (at the folder's level). `childIndentX` is where the child's indent starts and `stepPx` is one
- * indent level. The pointer left of the middle between the two indents means inside the folder.
+ * In the tree, the pointer below the last visible row of an expanded folder can mean two levels: the folder's level
+ * (after the folder) or the child's level (after the last child). `childIndentX` is where the child's indent starts and
+ * `stepPx` is one indent level. The pointer left of the middle between the two indents means the folder's level.
  */
-export function isInsideLevel(pointerX: number, childIndentX: number, stepPx: number): boolean {
+export function isLeftOfMiddle(pointerX: number, childIndentX: number, stepPx: number): boolean {
     return pointerX < childIndentX - stepPx / 2;
 }
 

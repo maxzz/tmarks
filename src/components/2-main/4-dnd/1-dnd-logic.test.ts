@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type BookmarkFolder, type BookmarkLink, type BookmarkNodes } from "@/store/store/9-bookmark-types";
-import { applyMove, isInsideLevel, normalizeDragIds, placementAt, planMove } from "./1-dnd-logic";
+import { applyMove, isLeftOfMiddle, normalizeDragIds, placementAt, planMove } from "./1-dnd-logic";
 
 // Tree used by the tests:
 //   A (folder)            top level
@@ -48,15 +48,15 @@ describe("placementAt", () => {
     });
 });
 
-describe("isInsideLevel", () => {
+describe("isLeftOfMiddle", () => {
     // Child indent 18px, parent indent 6px, one level 12px: the middle is at 12px.
-    it("picks the child's level to the left of the middle between the two indents", () => {
-        expect(isInsideLevel(10, 18, 12)).toBe(true);
+    it("is true to the left of the middle between the two indents, the parent's level", () => {
+        expect(isLeftOfMiddle(10, 18, 12)).toBe(true);
     });
 
-    it("picks the parent's level from the middle on, including at the child's indent", () => {
-        expect(isInsideLevel(14, 18, 12)).toBe(false);
-        expect(isInsideLevel(18, 18, 12)).toBe(false);
+    it("is false from the middle on, the child's level, including at the child's indent", () => {
+        expect(isLeftOfMiddle(14, 18, 12)).toBe(false);
+        expect(isLeftOfMiddle(18, 18, 12)).toBe(false);
     });
 });
 
