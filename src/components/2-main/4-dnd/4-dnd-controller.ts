@@ -38,6 +38,8 @@ const SCROLL_MAX_PX_PER_FRAME = 16;
 const PREVIEW_OFFSET_PX = 12;
 /** Indent of one tree level, in rem. Must match the row padding in `tree-panel.tsx`. */
 const TREE_INDENT_REM = 0.75;
+/** Space between a tree indicator's left edge and the icon it lines up with, so neighboring indicators do not merge. */
+const TREE_INDICATOR_GAP_PX = 4;
 
 /** Press on a row, passed from the row's `onPointerDown`. */
 export interface DragPress {
@@ -287,8 +289,9 @@ function treeLine(el: HTMLElement, node: BookmarkNode, where: ReturnType<typeof 
     const row = el.getBoundingClientRect();
     // The indent of this row's level, which is where the chevron starts. The side choice compares against it.
     const rowIndentX = row.left + parseFloat(getComputedStyle(el).paddingLeft);
-    // The icon sits after the chevron, so its left edge is this level's icon position. One level is one step.
-    const iconX = el.querySelector<HTMLElement>("[data-dnd-icon]")?.getBoundingClientRect().left ?? rowIndentX;
+    // The icon sits after the chevron, so its left edge is this level's icon position, less a gap so the indicator
+    // does not touch the icon. One level is one step.
+    const iconX = (el.querySelector<HTMLElement>("[data-dnd-icon]")?.getBoundingClientRect().left ?? rowIndentX) - TREE_INDICATOR_GAP_PX;
     const stepPx = parseFloat(getComputedStyle(document.documentElement).fontSize) * TREE_INDENT_REM;
 
     // The row's subtree ends at the bottom of its last visible child. A `before` line or an `into` box only needs the row.
