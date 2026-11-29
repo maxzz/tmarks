@@ -1,0 +1,7 @@
+/*
+ * Selected rows of a bookmark panel are blue while the panel has focus. A context menu takes the focus (Radix moves it
+ * into the portaled menu), so the panel also counts as active while one of its menus is open: the panel's group is
+ * then the menu's trigger (empty-space menu, data-state="open"), or it holds the open row (row menu).
+ */
+@custom-variant tree-panel-active (&:is(.group\/tree:focus-within *, .group\/tree[data-state="open"] *, .group\/tree:has([data-state="open"]) *));
+@custom-variant items-panel-active (&:is(.group\/items:focus-within *, .group\/items[data-state="open"] *, .group\/items:has([data-state="open"]) *));

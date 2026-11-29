@@ -10,7 +10,7 @@ import { TRANSITION_TYPE_TO_MAIN, TRANSITION_TYPE_TO_WELCOME } from "./a-ui-app-
 /**
  * Inert copies of the Welcome page, each clipped to one piece of it: four quarters or two door halves,
  * depending on the welcomeTransition setting. Every piece is its own <ViewTransition>, so it gets its own
- * snapshot and can move out (Welcome -> Main) or back in (Main -> Welcome); see c-view-transitions*.css.
+ * snapshot and can move out (Welcome -> Main) or back in (Main -> Welcome); see assets/styles/c-view-transitions*.css.
  * The logo in the copies is an invisible placeholder: the real one morphs separately.
  * The pieces must stay the outermost DOM nodes of the page; see WelcomePage.
  */
