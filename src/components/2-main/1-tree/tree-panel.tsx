@@ -98,7 +98,10 @@ function TreeRow({ id, depth }: { id: BookmarkId; depth: number; }) {
                         : <span className="shrink-0 size-4" />
                     }
 
-                    <ItemPreview node={node} className="size-4" glyphClassName="size-[90%]" open={isExpanded} />
+                    {/* The icon's left edge is where a drop indicator starts (see 4-dnd). */}
+                    <span data-dnd-icon className="shrink-0 flex">
+                        <ItemPreview node={node} className="size-4" glyphClassName="size-[90%]" open={isExpanded} />
+                    </span>
 
                     <span className="min-w-0 truncate">{node.title || "(untitled)"}</span>
                 </div>

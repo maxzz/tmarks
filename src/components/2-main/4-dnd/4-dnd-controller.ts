@@ -279,13 +279,16 @@ interface TreeLine {
 }
 
 /**
- * Tree rows only. The indicator starts at the indent of the level the items go to. Below the last visible row of an
- * expanded folder, the pointer left of the middle goes after that folder (at the folder's level), and right of it
- * goes after the last child (at the child's level).
+ * Tree rows only. The indicator starts at the left edge of the icon of the level the items go to, so it lines up
+ * with the icons, not with the chevron. Below the last visible row of an expanded folder, the pointer left of the
+ * middle goes after that folder (at the folder's level), and right of it goes after the last child (at the child's level).
  */
 function treeLine(el: HTMLElement, node: BookmarkNode, where: ReturnType<typeof placementAt>, pointerX: number): TreeLine {
     const row = el.getBoundingClientRect();
+    // The indent of this row's level, which is where the chevron starts. The side choice compares against it.
     const rowIndentX = row.left + parseFloat(getComputedStyle(el).paddingLeft);
+    // The icon sits after the chevron, so its left edge is this level's icon position. One level is one step.
+    const iconX = el.querySelector<HTMLElement>("[data-dnd-icon]")?.getBoundingClientRect().left ?? rowIndentX;
     const stepPx = parseFloat(getComputedStyle(document.documentElement).fontSize) * TREE_INDENT_REM;
 
     // The row's subtree ends at the bottom of its last visible child. A `before` line or an `into` box only needs the row.
@@ -295,11 +298,11 @@ function treeLine(el: HTMLElement, node: BookmarkNode, where: ReturnType<typeof 
 
     if (where === "after" && node.parentId !== null && isLastVisibleRow(node) && isLeftOfMiddle(pointerX, rowIndentX, stepPx)) {
         // The folder's subtree ends with this row, so the bottom is the same. The line starts one level to the left.
-        return { placement: { kind: "after", anchorId: node.parentId }, rect, indentX: rowIndentX - stepPx };
+        return { placement: { kind: "after", anchorId: node.parentId }, rect, indentX: iconX - stepPx };
     }
 
     const placement: DropPlacement = where === "into" ? { kind: "into", folderId: node.id } : { kind: where, anchorId: node.id };
-    return { placement, rect, indentX: rowIndentX };
+    return { placement, rect, indentX: iconX };
 }
 
 /** True when the row is the last row shown under its folder: the last child, and not expanded to show its own children. */
