@@ -1,6 +1,5 @@
 import { type ReactNode } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { BookmarkPlus, ClipboardPaste, FolderPlus, Plus, Upload } from "lucide-react";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { currentFolderIdAtom } from "@/store/store/a-bookmarks-atoms";
 import { openImportPickerAtom } from "@/store/store/a-bookmarks-actions";
@@ -44,12 +43,10 @@ function PanelContextMenuItems({ scope }: { scope: BookmarkContextScope; }) {
 
     return (<>
         <ContextMenuItem disabled={!hasPlace} onSelect={() => startNewItem({ kind: "folder", scope })}>
-            <FolderPlus />
             Add new folder
         </ContextMenuItem>
         {scope === "items" && (
             <ContextMenuItem disabled={!hasPlace} onSelect={() => startNewItem({ kind: "link", scope })}>
-                <BookmarkPlus />
                 Add new bookmark
             </ContextMenuItem>
         )}
@@ -57,18 +54,15 @@ function PanelContextMenuItems({ scope }: { scope: BookmarkContextScope; }) {
         <ContextMenuSeparator />
 
         <ContextMenuItem disabled={!canPaste} onSelect={() => paste(scope)}>
-            <ClipboardPaste />
             {scope === "tree" ? "Paste at the top level" : "Paste"}
         </ContextMenuItem>
 
         <ContextMenuSeparator />
 
         <ContextMenuItem onSelect={() => openImportPicker()}>
-            <Upload />
             Import bookmarks…
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => newTab()}>
-            <Plus />
             New tab
         </ContextMenuItem>
     </>);

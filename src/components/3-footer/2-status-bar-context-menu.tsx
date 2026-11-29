@@ -1,5 +1,4 @@
 import { type ReactNode } from "react";
-import { EyeOff } from "lucide-react";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { appSettings } from "@/store/1-ui-settings";
 
@@ -13,7 +12,6 @@ export function StatusBarContextMenu({ children }: { children: ReactNode; }) {
 
             <ContextMenuContent>
                 <ContextMenuItem onSelect={() => { appSettings.showStatusBar = false; }}>
-                    <EyeOff />
                     Hide status bar
                 </ContextMenuItem>
             </ContextMenuContent>

@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { ClipboardPaste, Copy, Download, ExternalLink, Pencil, Scissors, Trash } from "lucide-react";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { nodeAtom } from "@/store/store/a-bookmarks-atoms";
 import { rightClickItemAtom } from "@/store/store/a-bookmarks-actions";
@@ -64,14 +63,13 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
     return (<>
         {isItemList && (
             <ContextMenuItem onSelect={() => edit(id)}>
-                <Pencil className="p-px" />
                 Edit
+                <ContextMenuShortcut>F2</ContextMenuShortcut>
             </ContextMenuItem>
         )}
 
         {isItemList && node.kind === "link" && (
             <ContextMenuItem onSelect={() => openBookmarkLink(node.url)}>
-                <ExternalLink />
                 Open in new tab
             </ContextMenuItem>
         )}
@@ -79,30 +77,26 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
         {isItemList && <ContextMenuSeparator />}
 
         <ContextMenuItem onSelect={() => cut(target)}>
-            <Scissors />
             Cut
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => copy(target)}>
-            <Copy />
             Copy
         </ContextMenuItem>
         <ContextMenuItem disabled={clipboard === null} onSelect={() => paste(id)}>
-            <ClipboardPaste />
             Paste
         </ContextMenuItem>
 
         <ContextMenuSeparator />
 
         <ContextMenuItem onSelect={() => exportItems(target)}>
-            <Download />
             Export
         </ContextMenuItem>
 
         <ContextMenuSeparator />
 
         <ContextMenuItem variant="destructive" onSelect={() => remove(target)}>
-            <Trash />
             Delete
+            <ContextMenuShortcut>Del</ContextMenuShortcut>
         </ContextMenuItem>
     </>);
 }
