@@ -41,9 +41,10 @@ export function Panel_Items() {
                     )
                     : (
                         // The viewport is the scroll container, but not a drop target. The space around the rows (the padding)
-                        // takes no drop, so a drop goes to a row only. The content stays auto-height
+                        // takes no drop, so a drop goes to a row only. The exception is copying: the space after the last row
+                        // appends the copies (`data-dnd-append`, see 4-dnd). The content stays auto-height
                         // (no fullHeight), so the scrollbar's overflow check updates as rows are added or removed.
-                        <ScrollArea className="flex-1 min-h-0" fixedWidth viewportClassName="p-2" viewportProps={{ "data-dnd-scroll": "" }}>
+                        <ScrollArea className="flex-1 min-h-0" fixedWidth viewportClassName="p-2" viewportProps={{ "data-dnd-scroll": "", "data-dnd-append": "items" }}>
                             {viewMode === "grid"
                                 ? (
                                     <div className="select-none grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="listbox" aria-label="Items" aria-multiselectable="true">
