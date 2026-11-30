@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react"; // 05.09.26, 11.29.26
+import { type ComponentProps } from "react"; // 05.09.26, 11.29.26, 26.11.29
 import { cn } from "@/utils/classnames";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
@@ -61,7 +61,7 @@ data-closed:zoom-out-95 \
 \
 ring-1 \
 ring-foreground/10 \
-rounded-lg \
+rounded \
 shadow-md \
 overflow-x-hidden \
 overflow-y-auto \
@@ -101,7 +101,7 @@ focus:*:[svg]:text-accent-foreground \
 \
 data-[variant=destructive]:*:[svg]:text-destructive \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 cursor-default \
 select-none \
@@ -135,7 +135,7 @@ data-open:text-accent-foreground \
 [&_svg]:shrink-0 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 select-none \
 cursor-default \
@@ -172,7 +172,7 @@ data-closed:fade-out-0 \
 data-closed:zoom-out-95 \
 \
 border \
-rounded-lg \
+rounded \
 shadow-lg \
 overflow-hidden \
 z-50";
@@ -211,7 +211,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 outline-hidden \
-rounded-md \
+rounded-sm \
 cursor-default \
 select-none \
 flex items-center gap-1.5";
@@ -251,7 +251,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 outline-hidden \
-rounded-md \
+rounded-sm \
 select-none \
 cursor-default \
 flex items-center gap-1.5";

@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/ui/shadcn/switch";
 import { isOpenOptionsDialogAtom } from "./9-types-options";
 
-export function OptionsDialog() {
+export function Dialog_Options() {
     const [isOpen, setIsOpen] = useAtom(isOpenOptionsDialogAtom);
 
     return (
@@ -24,31 +24,16 @@ export function OptionsDialog() {
                 </DialogHeader>
 
                 <div className="px-4 py-4 flex flex-col gap-4">
-                    <WelcomeTransitionSelect />
-                    <ShowItemUrlsSwitch />
-                    <ShowStatusBarSwitch />
+                    <Switch_ShowStatusBar />
+                    <Switch_ShowItemUrls />
+                    <Select_WelcomeTransition />
                 </div>
             </DialogContent>
         </Dialog>
     );
 }
 
-function ShowStatusBarSwitch() {
-    const { showStatusBar } = useSnapshot(appSettings);
-    const id = useId();
-
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <Label htmlFor={id}>
-                Show status bar on the main page
-            </Label>
-
-            <Switch id={id} checked={showStatusBar} onCheckedChange={(checked) => { appSettings.showStatusBar = checked; }} />
-        </div>
-    );
-}
-
-function WelcomeTransitionSelect() {
+function Select_WelcomeTransition() {
     const { welcomeTransition } = useSnapshot(appSettings);
     const id = useId();
 
@@ -77,7 +62,27 @@ function WelcomeTransitionSelect() {
     );
 }
 
-function ShowItemUrlsSwitch() {
+const TRANSITION_ITEMS: readonly (readonly [label: string, value: WelcomeTransition])[] = [
+    ["Split into quarters", WelcomeTransition.quadrants],
+    ["Sliding doors", WelcomeTransition.doors],
+];
+
+function Switch_ShowStatusBar() {
+    const { showStatusBar } = useSnapshot(appSettings);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={id}>
+                Show status bar on the main page
+            </Label>
+
+            <Switch id={id} checked={showStatusBar} onCheckedChange={(checked) => { appSettings.showStatusBar = checked; }} />
+        </div>
+    );
+}
+
+function Switch_ShowItemUrls() {
     const { showItemUrls } = useSnapshot(appSettings);
     const id = useId();
 
@@ -91,8 +96,3 @@ function ShowItemUrlsSwitch() {
         </div>
     );
 }
-
-const TRANSITION_ITEMS: readonly (readonly [label: string, value: WelcomeTransition])[] = [
-    ["Split into quarters", WelcomeTransition.quadrants],
-    ["Sliding doors", WelcomeTransition.doors],
-];

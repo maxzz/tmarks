@@ -4,7 +4,7 @@ import { Button } from "@/ui/shadcn/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/shadcn/dialog";
 import { type ConfirmationData, isOpenConfirmDialogAtom } from "@/components/4-dialogs/8-1-confirmation/9-types-confirmation";
 
-export function ConfirmationDialog() {
+export function Dialog_Confirmation() {
     const [confirmData, setConfirmData] = useAtom(isOpenConfirmDialogAtom);
     if (!confirmData) {
         return null;

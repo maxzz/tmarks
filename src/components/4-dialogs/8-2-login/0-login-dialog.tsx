@@ -6,7 +6,7 @@ import { Label } from "@/ui/shadcn/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/shadcn/dialog";
 import { isOpenLoginDialogAtom, type LoginDialogData } from "./9-types-login";
 
-export function LoginDialog() {
+export function Dialog_Login() {
     const [loginData, setLoginData] = useAtom(isOpenLoginDialogAtom);
     if (!loginData) {
         return null;
