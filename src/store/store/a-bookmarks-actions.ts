@@ -7,6 +7,7 @@ import { serializeNetscapeBookmarks } from "../io/netscape-serialize";
 import { exportFileName, selectionDocument } from "../io/selection-export";
 import { type OpenedFile } from "../tabs/0-tabs-types";
 import { openFilesInTabsAtom } from "../tabs/3-tabs-actions";
+import { panelItemIdsAtom } from "../search/1-search-atoms";
 import { type BookmarkDocument, type BookmarkIcons, type BookmarkId, type BookmarkNode, type BookmarkNodes } from "./9-bookmark-types";
 import { selectionAfterClick, topmostIds } from "./b-selection-logic";
 import {
@@ -15,7 +16,6 @@ import {
     bookmarkRootIdsAtom,
     childFolderIdsAtom,
     clearDialogOpenAtom,
-    currentItemIdsAtom,
     deleteDialogOpenAtom,
     editDraftAtom,
     editingIdAtom,
@@ -231,7 +231,7 @@ function selectClickedItem(
     const isTree = click.scope === "tree";
     const idAtom = isTree ? treeSelectedIdAtom : itemSelectedIdAtom;
     const idsAtom = isTree ? treeSelectedIdsAtom : itemSelectedIdsAtom;
-    const order = isTree ? get(visibleTreeIdsAtom) : get(currentItemIdsAtom);
+    const order = isTree ? get(visibleTreeIdsAtom) : get(panelItemIdsAtom);
 
     // Only this panel's selection changes. A click in the right panel never expands or selects anything in the tree.
     const next = selectionAfterClick({ anchor: get(idAtom), selected: get(idsAtom) }, order, click.id, click);

@@ -8,6 +8,8 @@ import { hasBookmarksAtom } from "@/store/store/a-bookmarks-atoms";
 import { Panel_Tree } from "../1-tree/tree-panel";
 import { Panel_Items } from "../2-items/items-panel";
 import { BookmarkDndLayer } from "../4-dnd";
+import { isSearchActiveAtom } from "@/store/search";
+import { Panel_SearchResults } from "../../6-search";
 
 /** Two panels: the folder tree on the left, the items of the selected folder on the right. */
 export function MainBody() {
@@ -43,10 +45,16 @@ function PanelsLayout() {
             <ResizableHandle withHandle />
 
             <ResizablePanel id="right" minSize={30} className="min-w-0 overflow-hidden">
-                <Panel_Items />
+                <RightPanel />
             </ResizablePanel>
         </ResizablePanelGroup>
     );
+}
+
+/** The items of the shown folder, or the search results while a search is active. */
+function RightPanel() {
+    const isSearching = useAtomValue(isSearchActiveAtom);
+    return isSearching ? <Panel_SearchResults /> : <Panel_Items />;
 }
 
 function EmptyState() {

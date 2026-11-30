@@ -26,6 +26,7 @@ export function Dialog_Options() {
                 <div className="px-4 py-4 flex flex-col gap-4">
                     <Switch_ShowStatusBar />
                     <Switch_ShowItemUrls />
+                    <Switch_HighlightSearchMatches />
                     <Select_WelcomeTransition />
                 </div>
             </DialogContent>
@@ -93,6 +94,21 @@ function Switch_ShowItemUrls() {
             </Label>
 
             <Switch id={id} checked={showItemUrls} onCheckedChange={(checked) => { appSettings.showItemUrls = checked; }} />
+        </div>
+    );
+}
+
+function Switch_HighlightSearchMatches() {
+    const { highlightSearchMatches } = useSnapshot(appSettings);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={id}>
+                Highlight matches in search results
+            </Label>
+
+            <Switch id={id} checked={highlightSearchMatches} onCheckedChange={(checked) => { appSettings.highlightSearchMatches = checked; }} />
         </div>
     );
 }
