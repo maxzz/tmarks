@@ -97,7 +97,7 @@ function Item_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
     return (
         <BookmarkContextMenu id={id} scope="items">
             <div
-                className={classNames("px-2 py-1.5 hover:bg-muted flex items-center gap-3 cursor-default", isSelected ? selectedItemClass : "outline-none", (isDragged || isCut) && "opacity-50")}
+                className={classNames("px-2 py-1.5 hover:bg-muted flex items-center gap-2 cursor-default", isSelected ? selectedItemClass : "outline-none", (isDragged || isCut) && "opacity-50")}
                 tabIndex={-1}
                 ref={revealWhenSelected(isSelected)}
                 data-dnd-target="row"
