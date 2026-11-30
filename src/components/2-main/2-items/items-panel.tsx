@@ -197,7 +197,7 @@ function Item_InGrid({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
  * blue outline while it does. Both panels use the same look (see `group/tree` in the tree panel). The outline is inset
  * by 1px, so it stays inside the item and never overlaps a neighbour's hover background. Items have no rounded corners.
  */
-const selectedItemClass = "outline -outline-offset-1 outline-border bg-muted items-panel-active:bg-primary/15 items-panel-active:outline-primary/40 items-panel-active:hover:bg-primary/15";
+export const selectedItemClass = "outline -outline-offset-1 outline-border bg-muted items-panel-active:bg-primary/15 items-panel-active:outline-primary/40 items-panel-active:hover:bg-primary/15";
 
 /** Double-click opens a link in a new tab, or opens a folder to show its contents. Single click only selects. */
 function openItem(node: BookmarkNode, openFolder: (id: BookmarkId) => void) {

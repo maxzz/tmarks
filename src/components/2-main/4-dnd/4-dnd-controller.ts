@@ -7,7 +7,6 @@ import {
     bookmarkRootIdsAtom,
     childFolderIdsAtom,
     currentFolderIdAtom,
-    currentItemIdsAtom,
     expandedIdsAtom,
     itemSelectedIdsAtom,
     treeSelectedIdsAtom,
@@ -15,6 +14,7 @@ import {
 } from "@/store/store/a-bookmarks-atoms";
 import { activateTabAtom, activeTabIdAtom, type TabId, tabHeaderDropPlacementAtom } from "@/store/tabs";
 import { resolvePlacement } from "@/store/tabs/0-tabs-logic";
+import { panelItemIdsAtom } from "@/store/search";
 import { type DndZone, type DragSession, type DropPlacement, type DropRect, type DropTarget } from "./0-dnd-types";
 import { isLeftOfMiddle, placementAt, planMove } from "./1-dnd-logic";
 import { previewX, previewY } from "./2-dnd-motion-values";
@@ -480,7 +480,7 @@ function draggedIdsFor(get: Getter, id: BookmarkId, zone: DndZone): BookmarkId[]
     }
 
     // Keep the on-screen order, and only the items the panel shows now.
-    const order = zone === "tree" ? get(visibleTreeIdsAtom) : get(currentItemIdsAtom);
+    const order = zone === "tree" ? get(visibleTreeIdsAtom) : get(panelItemIdsAtom);
     const ids = order.filter((candidate) => selected.has(candidate));
     return ids.includes(id) ? ids : [id];
 }
