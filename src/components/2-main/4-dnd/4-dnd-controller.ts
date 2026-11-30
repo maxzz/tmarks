@@ -145,10 +145,11 @@ function onPointerUp(event: PointerEvent) {
     const session = store.get(dragSessionAtom);
     if (session) {
         suppressNextClick();
-        // Look the target up again, so the drop uses the pointer position at release.
-        const target = findDropTarget(pointerX, pointerY, session);
+        // Look the target up again, so the drop uses the pointer position and the modifier keys at release.
+        const copy = event.ctrlKey || event.metaKey;
+        const target = findDropTarget(pointerX, pointerY, session, copy);
         if (target) {
-            store.set(dropBookmarksAtom, { session, target, copy: event.ctrlKey || event.metaKey });
+            store.set(dropBookmarksAtom, { session, target, copy });
         }
     }
     endDrag();
@@ -170,11 +171,13 @@ function onKeyDown(event: KeyboardEvent) {
         return;
     }
     syncCopyMode(event);
+    refreshDrop();
 }
 
 /** Ctrl or Cmd released in the middle of a drag turns the copy off again, before the pointer is released. */
 function onKeyUp(event: KeyboardEvent) {
     syncCopyMode(event);
+    refreshDrop();
 }
 
 /** While a drag is active, follows the Ctrl (Cmd) key: the cursor shows a plus while it is held. */
@@ -203,7 +206,7 @@ function refreshDrop() {
         return;
     }
 
-    const target = findDropTarget(pointerX, pointerY, session);
+    const target = findDropTarget(pointerX, pointerY, session, copyMode);
     setDropTarget(target);
     updateAutoExpand(target);
     updateTabSwitch();
@@ -211,12 +214,14 @@ function refreshDrop() {
 
 /**
  * Looks at the element under the pointer. Rows give a before/after/into drop, panel backgrounds give an append,
- * and a tab's header an append to the folder that tab shows.
+ * and a tab's header an append to the folder that tab shows. While copying, the space after the last item of the
+ * items list also appends (see `afterItemsTarget`).
  */
-function findDropTarget(x: number, y: number, session: DragSession): DropTarget | null {
-    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-dnd-target]");
+function findDropTarget(x: number, y: number, session: DragSession, copy: boolean): DropTarget | null {
+    const hit = document.elementFromPoint(x, y);
+    const el = hit?.closest<HTMLElement>("[data-dnd-target]");
     if (!el) {
-        return null;
+        return copy ? afterItemsTarget(x, y, hit, session) : null;
     }
 
     const box = el.getBoundingClientRect();
@@ -265,11 +270,46 @@ function findDropTarget(x: number, y: number, session: DragSession): DropTarget 
         }
     }
 
-    // Items from another tab are copied in as new items, so only the place itself needs to exist here.
-    const allowed = session.sourceTabId === shownTabId
+    return isAllowed(session, placement) ? { placement, rect, axis, zone, tabId: shownTabId, indentX } : null;
+}
+
+/**
+ * Copy only. The space after the last item of the items list is a drop: it appends to the shown folder, so the
+ * copies go at the end and are selected. Move drops there are not allowed (see `items-panel.tsx`).
+ */
+function afterItemsTarget(x: number, y: number, hit: Element | null, session: DragSession): DropTarget | null {
+    const list = hit?.closest<HTMLElement>("[data-dnd-append]");
+    const folderId = store.get(currentFolderIdAtom);
+    if (!list || folderId === null || !isBeyondLastItem(list, x, y)) {
+        return null;
+    }
+
+    const placement: DropPlacement = { kind: "end", parentId: folderId };
+    if (!isAllowed(session, placement)) {
+        return null;
+    }
+    const box = list.getBoundingClientRect();
+    const rect: DropRect = { left: box.left, top: box.top, width: box.width, height: box.height };
+    return { placement, rect, axis: "y", zone: "items", tabId: store.get(activeTabIdAtom) };
+}
+
+/** True when the pointer is past the list's last item: below it, or beside it on its row (grid cards). */
+function isBeyondLastItem(list: HTMLElement, x: number, y: number): boolean {
+    const items = list.querySelectorAll<HTMLElement>("[data-dnd-zone='items'][data-dnd-id]");
+    const last = items[items.length - 1];
+    if (!last) {
+        return false;
+    }
+    const box = last.getBoundingClientRect();
+    return y > box.bottom || (y >= box.top && x > box.right);
+}
+
+/** Whether the drop may go to `placement`. Items from another tab are copied in as new items, so only the place needs to exist. */
+function isAllowed(session: DragSession, placement: DropPlacement): boolean {
+    const nodes = store.get(bookmarkNodesAtom);
+    return session.sourceTabId === store.get(activeTabIdAtom)
         ? planMove(nodes, session.ids, placement) !== null
         : resolvePlacement({ nodes, rootIds: store.get(bookmarkRootIdsAtom) }, placement) !== null;
-    return allowed ? { placement, rect, axis, zone, tabId: shownTabId, indentX } : null;
 }
 
 /** Where a tree drop goes, and where its indicator is drawn. The indicator's left edge is `indentX`. */
