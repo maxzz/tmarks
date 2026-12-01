@@ -4,6 +4,8 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator,
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { nodeAtom } from "@/store/store/a-bookmarks-atoms";
 import { rightClickItemAtom } from "@/store/store/a-bookmarks-actions";
+import { isSearchActiveAtom } from "@/store/search";
+import { showResultInTreeAtom } from "@/components/1-header/6-search/a-search-ui-atoms";
 import { openBookmarkLink } from "../0-all-main/8-bookmark-ui-helpers";
 import { clipboardAtom } from "../5-clipboard/1-clipboard-atoms";
 import {
@@ -19,7 +21,7 @@ import {
 
 /**
  * Where the item is shown. The tree (`"tree"`, left) offers Cut, Copy, Paste, Export and Delete. The item list
- * (`"items"`, right) adds "Edit" and "Open in new tab" (links only).
+ * (`"items"`, right) adds "Edit" and "Open in new tab" (links only), and while it lists search results, "Show in tree".
  */
 export type BookmarkContextScope = "tree" | "items";
 
@@ -52,6 +54,8 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
     const paste = useSetAtom(pasteContextItemAtom);
     const exportItems = useSetAtom(exportContextItemAtom);
     const remove = useSetAtom(deleteContextItemAtom);
+    const showInTree = useSetAtom(showResultInTreeAtom);
+    const isSearchActive = useAtomValue(isSearchActiveAtom);
 
     if (!node) {
         return null;
@@ -59,6 +63,7 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
 
     const target: ContextTarget = { id, scope };
     const isItemList = scope === "items";
+    const isSearchResult = isItemList && isSearchActive;
 
     return (<>
         {isItemList && (
@@ -71,6 +76,12 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
         {isItemList && node.kind === "link" && (
             <ContextMenuItem onSelect={() => openBookmarkLink(node.url)}>
                 Open in new tab
+            </ContextMenuItem>
+        )}
+
+        {isSearchResult && (
+            <ContextMenuItem onSelect={() => showInTree(id)}>
+                Show in tree
             </ContextMenuItem>
         )}
 

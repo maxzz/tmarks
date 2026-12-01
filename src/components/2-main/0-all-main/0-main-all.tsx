@@ -9,7 +9,7 @@ import { Panel_Tree } from "../1-tree/tree-panel";
 import { Panel_Items } from "../2-items/items-panel";
 import { BookmarkDndLayer } from "../4-dnd";
 import { isSearchActiveAtom } from "@/store/search";
-import { Panel_SearchResults } from "../../6-search";
+import { Panel_SearchResults } from "../../1-header/6-search";
 
 /** Two panels: the folder tree on the left, the items of the selected folder on the right. */
 export function MainBody() {

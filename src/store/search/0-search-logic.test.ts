@@ -58,6 +58,13 @@ describe("nodeMatches", () => {
     it("matches nothing without terms", () => {
         expect(nodeMatches(nodes.react, [])).toBe(false);
     });
+
+    it("looks only in titles or only in URLs when asked", () => {
+        expect(nodeMatches(nodes.vite, ["vitejs"], "title")).toBe(false);
+        expect(nodeMatches(nodes.vite, ["vitejs"], "url")).toBe(true);
+        expect(nodeMatches(nodes.react, ["docs"], "url")).toBe(false);
+        expect(nodeMatches(nodes.dev, ["dev"], "url")).toBe(false);
+    });
 });
 
 describe("searchNodes", () => {
@@ -72,6 +79,11 @@ describe("searchNodes", () => {
 
     it("searches only inside a folder when given its children", () => {
         expect(searchNodes(nodes, nodes.bar.kind === "folder" ? nodes.bar.childIds : [], ["react"])).toEqual(["react"]);
+    });
+
+    it("limits matching to the given field", () => {
+        expect(searchNodes(nodes, rootIds, ["dev"], "title")).toEqual(["dev"]);
+        expect(searchNodes(nodes, rootIds, ["dev"], "url")).toEqual(["react", "vite", "native"]);
     });
 
     it("skips ids that are not in the document", () => {

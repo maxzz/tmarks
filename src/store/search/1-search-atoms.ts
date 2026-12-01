@@ -6,6 +6,7 @@ import { bookmarkNodesAtom, bookmarkRootIdsAtom, currentItemIdsAtom, treeSelecte
 import { activeTabIdAtom } from "../tabs/1-tabs-atoms";
 import { type TabId } from "../tabs/0-tabs-types";
 import { folderPathOf, type SearchScope, searchNodes, searchTermsOf } from "./0-search-logic";
+import { type SearchOptions } from "./0-search-options";
 
 // Search state. The query is kept together with what was shown when it was typed: the tab and the folder selected
 // in the tree. Once another folder is selected in the tree, or another tab is shown, the search no longer applies,
@@ -79,6 +80,21 @@ export const toggleSearchScopeAtom = atom(
     }
 );
 
+//---------------------------------------------------------------------------
+// Options
+
+/** The options from the search bar's popover. Starts from the saved settings; `setSearchOptionsAtom` changes it and saves it there too. */
+export const searchOptionsAtom = atom<SearchOptions>(appSettings.searchOptions);
+
+export const setSearchOptionsAtom = atom(
+    null,
+    (get, set, changes: Partial<SearchOptions>) => {
+        const options: SearchOptions = { ...get(searchOptionsAtom), ...changes };
+        set(searchOptionsAtom, options);
+        appSettings.searchOptions = options;
+    }
+);
+
 /** The folder searched in "folder" scope: the folder selected in the tree. `null` searches the whole tree. */
 export const searchFolderAtom = atom(
     (get): BookmarkFolder | null => {
@@ -102,7 +118,8 @@ export const searchResultIdsAtom = atom(
             return [];
         }
         const folder = get(searchFolderAtom);
-        return searchNodes(get(bookmarkNodesAtom), folder ? folder.childIds : get(bookmarkRootIdsAtom), terms);
+        const rootIds = folder ? folder.childIds : get(bookmarkRootIdsAtom);
+        return searchNodes(get(bookmarkNodesAtom), rootIds, terms, get(searchOptionsAtom).searchIn);
     }
 );
 
