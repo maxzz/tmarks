@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { SlidersHorizontal } from "lucide-react";
+import { classNames } from "@/utils";
 import { type SearchOptions, searchOptionsAtom, setSearchOptionsAtom } from "@/store/search";
 import { InputGroupButton } from "@/ui/shadcn/input-group";
 import { Label } from "@/ui/shadcn/label";
@@ -44,6 +45,8 @@ interface SwitchItem {
     kind: "switch";
     key: BooleanKey;
     label: string;
+    /** When given, the switch is disabled while this returns false: for options that apply only with another one. */
+    isEnabled?: (options: SearchOptions) => boolean;
 }
 
 type ChoiceItem = {
@@ -79,23 +82,35 @@ const OPTION_ITEMS: readonly OptionItem[] = [
     },
     {
         kind: "switch",
+        key: "selectedShowsUrl",
+        label: "Show URL of the selected result",
+        isEnabled: (options) => options.resultRows === "title",
+    },
+    {
+        kind: "switch",
+        key: "showPath",
+        label: "Show folder path",
+    },
+    {
+        kind: "switch",
         key: "highlightMatches",
         label: "Highlight matches",
     },
 ];
 
 function Option_Switch({ item }: { item: SwitchItem; }) {
-    const checked = useAtomValue(searchOptionsAtom)[item.key];
+    const options = useAtomValue(searchOptionsAtom);
     const setOptions = useSetAtom(setSearchOptionsAtom);
     const id = useId();
+    const disabled = item.isEnabled ? !item.isEnabled(options) : false;
 
     return (
         <div className="flex items-center justify-between gap-4">
-            <Label className="text-xs font-normal" htmlFor={id}>
+            <Label className={classNames("text-xs font-normal", disabled && "opacity-50")} htmlFor={id}>
                 {item.label}
             </Label>
 
-            <Switch id={id} size="sm" checked={checked} onCheckedChange={(value) => setOptions({ [item.key]: value })} />
+            <Switch id={id} size="sm" checked={options[item.key]} disabled={disabled} onCheckedChange={(value) => setOptions({ [item.key]: value })} />
         </div>
     );
 }

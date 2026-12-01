@@ -24,7 +24,6 @@ import { openSearchResultAtom } from "./a-search-ui-atoms";
 export function Panel_SearchResults() {
     const viewMode = useAtomValue(viewModeAtom);
     const ids = useAtomValue(shownResultIdsAtom);
-    const showUrl = useAtomValue(searchOptionsAtom).resultRows === "titleAndUrl";
 
     return (
         // tabIndex lets a click on empty space focus the panel, so the selection keeps its focused look.
@@ -39,14 +38,14 @@ export function Panel_SearchResults() {
                             ? (
                                 <div className="select-none grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="listbox" aria-label="Search results" aria-multiselectable="true">
                                     {ids.map(
-                                        (id) => <Result_InGrid key={id} id={id} showUrl={showUrl} />
+                                        (id) => <Result_InGrid key={id} id={id} />
                                     )}
                                 </div>
                             )
                             : (
                                 <div className="select-none flex flex-col" role="listbox" aria-label="Search results" aria-multiselectable="true">
                                     {ids.map(
-                                        (id) => <Result_InList key={id} id={id} showUrl={showUrl} />
+                                        (id) => <Result_InList key={id} id={id} />
                                     )}
                                 </div>
                             )
@@ -82,15 +81,22 @@ function NoMatches() {
 
 //---------------------------------------------------------------------------
 
-/** Whether a link's URL is shown: always with `showUrl` (the "Title and URL" option), otherwise only while selected. */
-function useShowUrl(url: string | null, showUrl: boolean, isSelected: boolean): boolean {
-    return url !== null && (showUrl || isSelected);
+/**
+ * What a result shows besides its title. The URL: always with the "Title and URL" option; with "Title only", on the
+ * selected result while "Show URL of the selected result" is on. The folder path: while "Show folder path" is on.
+ */
+function useResultExtras(id: BookmarkId, url: string | null, isSelected: boolean): { isUrlShown: boolean; path: string; } {
+    const { resultRows, selectedShowsUrl, showPath } = useAtomValue(searchOptionsAtom);
+    const path = useAtomValue(resultPathAtom(id));
+    return {
+        isUrlShown: url !== null && (resultRows === "titleAndUrl" || (isSelected && selectedShowsUrl)),
+        path: showPath ? path : "",
+    };
 }
 
-/** One row: the name with its folders on the right, and the URL under it (see `useShowUrl`). */
-function Result_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
+/** One row: the name with its folders on the right, and the URL under it (see `useResultExtras`). */
+function Result_InList({ id }: { id: BookmarkId; }) {
     const node = useAtomValue(nodeAtom(id));
-    const path = useAtomValue(resultPathAtom(id));
     const isSelected = useAtomValue(isSelectedAtom(id));
     const isDragged = useAtomValue(isDraggedAtom(id));
     const isCut = useAtomValue(isCutAtomFamily(id));
@@ -98,7 +104,7 @@ function Result_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
     const openResult = useSetAtom(openSearchResultAtom);
     const startDrag = useSetAtom(startDragAtom);
     const url = node?.kind === "link" ? node.url : null;
-    const isUrlShown = useShowUrl(url, showUrl, isSelected);
+    const { isUrlShown, path } = useResultExtras(id, url, isSelected);
 
     if (!node) {
         return null;
@@ -140,10 +146,9 @@ function Result_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
     );
 }
 
-/** A grid card: the name, its folders, and the URL (see `useShowUrl`). */
-function Result_InGrid({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
+/** A grid card: the name, its folders, and the URL (see `useResultExtras`). */
+function Result_InGrid({ id }: { id: BookmarkId; }) {
     const node = useAtomValue(nodeAtom(id));
-    const path = useAtomValue(resultPathAtom(id));
     const isSelected = useAtomValue(isSelectedAtom(id));
     const isDragged = useAtomValue(isDraggedAtom(id));
     const isCut = useAtomValue(isCutAtomFamily(id));
@@ -151,7 +156,7 @@ function Result_InGrid({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
     const openResult = useSetAtom(openSearchResultAtom);
     const startDrag = useSetAtom(startDragAtom);
     const url = node?.kind === "link" ? node.url : null;
-    const isUrlShown = useShowUrl(url, showUrl, isSelected);
+    const { isUrlShown, path } = useResultExtras(id, url, isSelected);
 
     if (!node) {
         return null;

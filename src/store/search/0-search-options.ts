@@ -10,13 +10,17 @@ export type SearchResultRows = "title" | "titleAndUrl";
  */
 export interface SearchOptions {
     highlightMatches: boolean;     // Mark the matched text in titles and URLs
-    resultRows: SearchResultRows;  // Results: the title only (the selected result still shows its URL), or the title and URL
+    resultRows: SearchResultRows;  // Results: the title only, or the title and URL
+    selectedShowsUrl: boolean;     // With resultRows 'title': the selected result still shows its URL under the title
+    showPath: boolean;             // Results: show the folders each result is in
     searchIn: SearchField;         // Match the terms in titles, URLs, or both
 }
 
 export const DEFAULT_SEARCH_OPTIONS: SearchOptions = {
     highlightMatches: true,
     resultRows: "title",
+    selectedShowsUrl: true,
+    showPath: true,
     searchIn: "both",
 };
 
@@ -27,6 +31,8 @@ export function toSearchOptions(stored: unknown): SearchOptions {
     return {
         highlightMatches: typeof s.highlightMatches === "boolean" ? s.highlightMatches : d.highlightMatches,
         resultRows: oneOf(s.resultRows, ["title", "titleAndUrl"], d.resultRows),
+        selectedShowsUrl: typeof s.selectedShowsUrl === "boolean" ? s.selectedShowsUrl : d.selectedShowsUrl,
+        showPath: typeof s.showPath === "boolean" ? s.showPath : d.showPath,
         searchIn: oneOf(s.searchIn, ["both", "title", "url"], d.searchIn),
     };
 }
