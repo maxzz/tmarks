@@ -4,7 +4,7 @@ import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { bookmarkNodesAtom } from "@/store/store/a-bookmarks-atoms";
 import { openFolderAtom } from "@/store/store/a-bookmarks-actions";
 import { cancelSearchAtom, searchQueryAtom } from "@/store/search";
-import { focusBookmarksArea, openBookmarkLink } from "../2-main/0-all-main/8-bookmark-ui-helpers";
+import { focusBookmarksArea, openBookmarkLink } from "@/components/2-main/0-all-main/8-bookmark-ui-helpers";
 
 /** Marks the search field, so Ctrl+F can find it without a React ref. */
 export const SEARCH_INPUT_ATTR = "data-search-input";

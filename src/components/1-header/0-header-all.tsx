@@ -1,6 +1,6 @@
 import { TopMenu } from "@/components/1-header/1-top-menu";
 import { ViewModeToggle } from "@/components/1-header/6-view-mode-toggle";
-import { SearchBar } from "@/components/6-search";
+import { SearchBar } from "@/components/1-header/6-search/0-search-bar";
 import { ButtonOptions } from "./7-btn-options";
 import { ButtonThemeToggle } from "./8-btn-theme-toggle";
 import { UndoRedoButtons } from "./2-undo-redo-buttons";

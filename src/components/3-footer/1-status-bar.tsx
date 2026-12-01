@@ -1,10 +1,11 @@
 import { useAtomValue } from "jotai";
 import { useSnapshot } from "valtio";
 import { appSettings } from "@/store/1-ui-settings";
+
+import { SearchStatus } from "../1-header/6-search";
+import { StatusBarContextMenu } from "./2-status-bar-context-menu";
 import { currentFolderNodeAtom, currentItemIdsAtom } from "@/store/store/a-bookmarks-atoms";
 import { isSearchActiveAtom } from "@/store/search";
-import { SearchStatus } from "../6-search";
-import { StatusBarContextMenu } from "./2-status-bar-context-menu";
 
 /**
  * The status bar of the main page: the name of the shown folder and the number of its items.

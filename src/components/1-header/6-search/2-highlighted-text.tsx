@@ -20,13 +20,20 @@ export function HighlightedText({ text }: { text: string; }) {
         if (start > at) {
             parts.push(text.slice(at, start));
         }
-        parts.push(<mark key={start} className={matchClass}>{text.slice(start, end)}</mark>);
+        parts.push(
+            <mark key={start} className={matchClass}>
+                {text.slice(start, end)}
+            </mark>
+        );
         at = end;
     }
     if (at < text.length) {
         parts.push(text.slice(at));
     }
-    return <>{parts}</>;
+
+    return (
+        <>{parts}</>
+    );
 }
 
 const matchClass = "text-inherit bg-yellow-300/60 dark:bg-yellow-500/40 rounded-[2px]";

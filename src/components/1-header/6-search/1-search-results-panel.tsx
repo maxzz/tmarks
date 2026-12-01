@@ -3,16 +3,18 @@ import { useSnapshot } from "valtio";
 import { classNames } from "@/utils";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
 import { appSettings } from "@/store/1-ui-settings";
+
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { isSelectedAtom, nodeAtom, viewModeAtom } from "@/store/store/a-bookmarks-atoms";
 import { clickItemAtom } from "@/store/store/a-bookmarks-actions";
 import { matchRanges, MAX_SHOWN_RESULTS, resultPathAtom, searchFolderAtom, searchQueryAtom, searchResultIdsAtom, searchTermsAtom, shownResultIdsAtom } from "@/store/search";
-import { BookmarkContextMenu } from "../2-main/3-context-menu/0-context-menu";
-import { ItemPreview } from "../2-main/0-all-main/7-item-preview";
-import { revealWhenSelected } from "../2-main/0-all-main/8-bookmark-ui-helpers";
-import { selectedItemClass } from "../2-main/2-items/items-panel";
-import { isDraggedAtom, startDragAtom } from "../2-main/4-dnd";
-import { isCutAtomFamily } from "../2-main/5-clipboard/1-clipboard-atoms";
+
+import { BookmarkContextMenu } from "@/components/2-main/3-context-menu/0-context-menu";
+import { ItemPreview } from "@/components/2-main/0-all-main/7-item-preview";
+import { revealWhenSelected } from "@/components/2-main/0-all-main/8-bookmark-ui-helpers";
+import { selectedItemClass } from "@/components/2-main/2-items/items-panel";
+import { isDraggedAtom, startDragAtom } from "@/components/2-main/4-dnd";
+import { isCutAtomFamily } from "@/components/2-main/5-clipboard/1-clipboard-atoms";
 import { HighlightedText } from "./2-highlighted-text";
 import { openSearchResultAtom } from "./a-search-ui-atoms";
 
