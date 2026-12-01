@@ -4,10 +4,12 @@ import { hasBookmarksAtom } from "@/store/store/a-bookmarks-atoms";
 import { cancelSearchAtom, searchFolderAtom, searchQueryAtom, searchScopeAtom, toggleSearchScopeAtom } from "@/store/search";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/shadcn/input-group";
 import { SEARCH_INPUT_ATTR, searchHotkeyAtom, searchInputKeyDownAtom } from "./a-search-ui-atoms";
+import { Button_SearchOptions } from "./4-search-options-popover";
 
 /**
  * The search field in the header. Results show in the right panel as you type. The scope button switches between
- * searching the whole tree and only the folder selected in the tree; the cross ends the search.
+ * searching the whole tree and only the folder selected in the tree; the options button opens the search options;
+ * the cross ends the search.
  */
 export function SearchBar() {
     useAtomValue(searchHotkeyAtom);
@@ -36,6 +38,7 @@ export function SearchBar() {
 
             <InputGroupAddon align="inline-end" className="gap-0.5">
                 <Button_SearchScope disabled={!hasBookmarks} />
+                <Button_SearchOptions />
                 <Button_CancelSearch disabled={!query} />
             </InputGroupAddon>
         </InputGroup>
@@ -55,8 +58,8 @@ function Button_SearchScope({ disabled }: { disabled: boolean; }) {
 
     return (
         <InputGroupButton
-            className="px-1.5 h-5 font-normal text-[0.7rem] text-muted-foreground"
-            size="xs"
+            className="size-5 text-muted-foreground"
+            size="icon-xs"
             title={title}
             aria-label={isAll ? "Search scope: all folders" : "Search scope: selected folder"}
             aria-pressed={!isAll}
@@ -67,7 +70,6 @@ function Button_SearchScope({ disabled }: { disabled: boolean; }) {
                 ? <ListTree className="size-3" />
                 : <Folder className="size-3" />
             }
-            {isAll ? "All" : "Folder"}
         </InputGroupButton>
     );
 }

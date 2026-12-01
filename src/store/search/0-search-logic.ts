@@ -1,4 +1,5 @@
 import { type BookmarkId, type BookmarkNode, type BookmarkNodes } from "../store/9-bookmark-types";
+import { type SearchField } from "./0-search-options";
 
 /** Where a search looks: the whole tree, or only inside the folder selected in the tree. */
 export type SearchScope = "all" | "folder";
@@ -14,13 +15,13 @@ export function searchTermsOf(query: string): string[] {
     return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
-/** Whether every term is found in the item's title, or for a link in its title or URL. */
-export function nodeMatches(node: BookmarkNode, terms: readonly string[]): boolean {
+/** Whether every term is found in the item's title or, for a link, its URL; `field` limits where to look. */
+export function nodeMatches(node: BookmarkNode, terms: readonly string[], field: SearchField = "both"): boolean {
     if (terms.length === 0) {
         return false;
     }
-    const title = node.title.toLowerCase();
-    const url = node.kind === "link" ? node.url.toLowerCase() : "";
+    const title = field === "url" ? "" : node.title.toLowerCase();
+    const url = field === "title" || node.kind !== "link" ? "" : node.url.toLowerCase();
     return terms.every((term) => title.includes(term) || url.includes(term));
 }
 
@@ -28,7 +29,7 @@ export function nodeMatches(node: BookmarkNode, terms: readonly string[]): boole
  * The items under `rootIds` that match all terms, in the order the tree shows them (depth first, file order).
  * The roots themselves are searched too, so pass a folder's `childIds` to search only inside that folder.
  */
-export function searchNodes(nodes: BookmarkNodes, rootIds: readonly BookmarkId[], terms: readonly string[]): BookmarkId[] {
+export function searchNodes(nodes: BookmarkNodes, rootIds: readonly BookmarkId[], terms: readonly string[], field: SearchField = "both"): BookmarkId[] {
     const out: BookmarkId[] = [];
     if (terms.length === 0) {
         return out;
@@ -40,7 +41,7 @@ export function searchNodes(nodes: BookmarkNodes, rootIds: readonly BookmarkId[]
             if (!node) {
                 continue;
             }
-            if (nodeMatches(node, terms)) {
+            if (nodeMatches(node, terms, field)) {
                 out.push(id);
             }
             if (node.kind === "folder") {

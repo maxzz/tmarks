@@ -1,15 +1,17 @@
 import { type ReactNode } from "react";
 import { useAtomValue } from "jotai";
-import { useSnapshot } from "valtio";
-import { appSettings } from "@/store/1-ui-settings";
-import { matchRanges, searchTermsAtom } from "@/store/search";
+import { matchRanges, searchOptionsAtom, searchTermsAtom } from "@/store/search";
 
-/** Text with the parts that match the search query marked, unless the "Highlight search matches" option is off. */
-export function HighlightedText({ text }: { text: string; }) {
-    const { highlightSearchMatches } = useSnapshot(appSettings);
+/**
+ * Text with the parts that match the search query marked, unless the "Highlight matches" option is off or the
+ * search does not look in this `field`.
+ */
+export function HighlightedText({ text, field }: { text: string; field: "title" | "url"; }) {
+    const { highlightMatches, searchIn } = useAtomValue(searchOptionsAtom);
     const terms = useAtomValue(searchTermsAtom);
 
-    const ranges = highlightSearchMatches ? matchRanges(text, terms) : [];
+    const isMarked = highlightMatches && (searchIn === "both" || searchIn === field);
+    const ranges = isMarked ? matchRanges(text, terms) : [];
     if (ranges.length === 0) {
         return <>{text}</>;
     }

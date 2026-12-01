@@ -1,13 +1,11 @@
 import { useAtomValue, useSetAtom } from "jotai";
-import { useSnapshot } from "valtio";
 import { classNames } from "@/utils";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
-import { appSettings } from "@/store/1-ui-settings";
 
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
 import { isSelectedAtom, nodeAtom, viewModeAtom } from "@/store/store/a-bookmarks-atoms";
 import { clickItemAtom } from "@/store/store/a-bookmarks-actions";
-import { matchRanges, MAX_SHOWN_RESULTS, resultPathAtom, searchFolderAtom, searchQueryAtom, searchResultIdsAtom, searchTermsAtom, shownResultIdsAtom } from "@/store/search";
+import { MAX_SHOWN_RESULTS, resultPathAtom, searchFolderAtom, searchOptionsAtom, searchQueryAtom, searchResultIdsAtom, shownResultIdsAtom } from "@/store/search";
 
 import { BookmarkContextMenu } from "@/components/2-main/3-context-menu/0-context-menu";
 import { ItemPreview } from "@/components/2-main/0-all-main/7-item-preview";
@@ -26,7 +24,7 @@ import { openSearchResultAtom } from "./a-search-ui-atoms";
 export function Panel_SearchResults() {
     const viewMode = useAtomValue(viewModeAtom);
     const ids = useAtomValue(shownResultIdsAtom);
-    const { showItemUrls } = useSnapshot(appSettings);
+    const showUrl = useAtomValue(searchOptionsAtom).resultRows === "titleAndUrl";
 
     return (
         // tabIndex lets a click on empty space focus the panel, so the selection keeps its focused look.
@@ -41,14 +39,14 @@ export function Panel_SearchResults() {
                             ? (
                                 <div className="select-none grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="listbox" aria-label="Search results" aria-multiselectable="true">
                                     {ids.map(
-                                        (id) => <Result_InGrid key={id} id={id} showUrl={showItemUrls} />
+                                        (id) => <Result_InGrid key={id} id={id} showUrl={showUrl} />
                                     )}
                                 </div>
                             )
                             : (
                                 <div className="select-none flex flex-col" role="listbox" aria-label="Search results" aria-multiselectable="true">
                                     {ids.map(
-                                        (id) => <Result_InList key={id} id={id} showUrl={showItemUrls} />
+                                        (id) => <Result_InList key={id} id={id} showUrl={showUrl} />
                                     )}
                                 </div>
                             )
@@ -84,10 +82,9 @@ function NoMatches() {
 
 //---------------------------------------------------------------------------
 
-/** Whether a link's URL is shown: always with `showUrl`, otherwise while selected or when the URL holds a match. */
+/** Whether a link's URL is shown: always with `showUrl` (the "Title and URL" option), otherwise only while selected. */
 function useShowUrl(url: string | null, showUrl: boolean, isSelected: boolean): boolean {
-    const terms = useAtomValue(searchTermsAtom);
-    return url !== null && (showUrl || isSelected || matchRanges(url, terms).length > 0);
+    return url !== null && (showUrl || isSelected);
 }
 
 /** One row: the name with its folders on the right, and the URL under it (see `useShowUrl`). */
@@ -124,7 +121,7 @@ function Result_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
                 <div className="min-w-0 flex-1 flex flex-col">
                     <div className="min-w-0 flex items-baseline gap-3">
                         <span className="min-w-0 text-xs truncate">
-                            <HighlightedText text={node.title || "(untitled)"} />
+                            <HighlightedText text={node.title || "(untitled)"} field="title" />
                         </span>
                         {path && (
                             <span className="shrink-0 ml-auto max-w-[45%] text-[0.65rem] text-muted-foreground truncate" title={path}>
@@ -134,7 +131,7 @@ function Result_InList({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
                     </div>
                     {isUrlShown && (
                         <span className="text-[0.7rem] text-muted-foreground truncate">
-                            <HighlightedText text={url ?? ""} />
+                            <HighlightedText text={url ?? ""} field="url" />
                         </span>
                     )}
                 </div>
@@ -179,7 +176,7 @@ function Result_InGrid({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
                 <ItemPreview node={node} className="size-4 rounded-sm" />
 
                 <span className="w-full text-xs line-clamp-2 wrap-break-word">
-                    <HighlightedText text={node.title || "(untitled)"} />
+                    <HighlightedText text={node.title || "(untitled)"} field="title" />
                 </span>
 
                 {path && (
@@ -188,7 +185,7 @@ function Result_InGrid({ id, showUrl }: { id: BookmarkId; showUrl: boolean; }) {
 
                 {isUrlShown && (
                     <span className="w-full text-[0.65rem] text-muted-foreground truncate">
-                        <HighlightedText text={url ?? ""} />
+                        <HighlightedText text={url ?? ""} field="url" />
                     </span>
                 )}
             </div>
