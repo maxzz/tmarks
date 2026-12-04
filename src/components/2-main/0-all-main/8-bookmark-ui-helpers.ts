@@ -18,11 +18,26 @@ export function openBookmarkLink(url: string): void {
  * Opens every address. `"tab"` asks for a new tab each. `"window"` asks for a separate window each:
  * a page cannot collect several addresses into one new window as tabs, the way Chrome's bookmark manager can,
  * so each address is requested as its own window.
+ *
+ * Browsers let one click open only one page unless the site may show pop-ups, and block the rest.
+ * `noopener` would make `window.open` always return `null`, so it is left out and the opener is cut by hand
+ * instead: a `null` result then means the page was blocked, and the user is told how to allow the rest.
  */
 export function openBookmarkLinks(urls: readonly string[], where: OpenWhere): void {
-    const features = where === "window" ? "popup,noopener,noreferrer" : "noopener,noreferrer";
+    const features = where === "window" ? "popup" : "";
+    let blocked = 0;
     for (const url of urls) {
-        window.open(url, "_blank", features);
+        const opened = window.open(url, "_blank", features);
+        if (opened) {
+            opened.opener = null;
+        } else {
+            blocked++;
+        }
+    }
+
+    if (blocked > 0) {
+        const pages = blocked === 1 ? "1 page" : `${blocked} pages`;
+        notice.info(`The browser blocked ${pages}. Allow pop-ups for this site (the icon at the right of the address bar), then try again.`);
     }
 }
 
