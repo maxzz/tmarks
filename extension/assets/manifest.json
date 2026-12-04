@@ -3,8 +3,18 @@
   "name": "Tmarks",
   "version": "0.0.0",
   "description": "Bookmarks manager. Opens bookmarks in new tabs or windows.",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
-    "default_title": "Open Tmarks"
+    "default_title": "Open Tmarks",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   },
   "background": {
     "service_worker": "background.js"
