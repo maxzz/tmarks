@@ -2,11 +2,12 @@ import { type ReactNode } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { type BookmarkId } from "@/store/store/9-bookmark-types";
-import { nodeAtom } from "@/store/store/a-bookmarks-atoms";
+import { bookmarkNodesAtom, itemSelectedIdsAtom, nodeAtom, treeSelectedIdsAtom, visibleTreeIdsAtom } from "@/store/store/a-bookmarks-atoms";
 import { rightClickItemAtom } from "@/store/store/a-bookmarks-actions";
-import { isSearchActiveAtom } from "@/store/search";
+import { isSearchActiveAtom, panelItemIdsAtom } from "@/store/search";
 import { showResultInTreeAtom } from "@/components/1-header/6-search/a-search-ui-atoms";
-import { openBookmarkLink } from "../0-all-main/8-bookmark-ui-helpers";
+import { openBookmarkLink, openBookmarkLinks } from "../0-all-main/8-bookmark-ui-helpers";
+import { idsInScreenOrder, openCommands, type OpenWhere } from "../0-all-main/8-open-links";
 import { clipboardAtom } from "../5-clipboard/1-clipboard-atoms";
 import {
     copyContextItemAtom,
@@ -20,8 +21,10 @@ import {
 } from "./a-bookmark-context-actions";
 
 /**
- * Where the item is shown. The tree (`"tree"`, left) offers Cut, Copy, Paste, Export and Delete. The item list
- * (`"items"`, right) adds "Edit" and "Open in new tab" (links only), and while it lists search results, "Show in tree".
+ * Where the item is shown. The tree (`"tree"`, left) offers "Open all" for the links in the selected folders,
+ * plus Cut, Copy, Paste, Export and Delete. The item list (`"items"`, right) adds "Edit", and the same open
+ * commands for its own selection (one link, several items, or a folder), including while it lists search results.
+ * Search results also get "Show in tree".
  */
 export type BookmarkContextScope = "tree" | "items";
 
@@ -47,6 +50,11 @@ export function BookmarkContextMenu({ id, scope, children }: { id: BookmarkId; s
 
 function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: BookmarkContextScope; }) {
     const node = useAtomValue(nodeAtom(id));
+    const nodes = useAtomValue(bookmarkNodesAtom);
+    const treeSelectedIds = useAtomValue(treeSelectedIdsAtom);
+    const itemSelectedIds = useAtomValue(itemSelectedIdsAtom);
+    const treeOrder = useAtomValue(visibleTreeIdsAtom);
+    const itemOrder = useAtomValue(panelItemIdsAtom);
     const clipboard = useAtomValue(clipboardAtom);
     const edit = useSetAtom(editContextItemAtom);
     const cut = useSetAtom(cutContextItemAtom);
@@ -64,6 +72,20 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
     const target: ContextTarget = { id, scope };
     const isItemList = scope === "items";
     const isSearchResult = isItemList && isSearchActive;
+    // A right-click has already selected this row, so the open commands follow that panel's selection.
+    // Search results are part of the right panel's selection and use the same commands.
+    const selectedIds = scope === "tree" ? treeSelectedIds : itemSelectedIds;
+    const screenOrder = scope === "tree" ? treeOrder : itemOrder;
+    const openIds = selectedIds.has(id) ? idsInScreenOrder([...selectedIds], screenOrder) : [id];
+    const open = openCommands(nodes, openIds);
+
+    function openSelection(where: OpenWhere) {
+        if (open.urls.length > 0) {
+            openBookmarkLinks(open.urls, where);
+        } else if (open.fallbackUrl !== null) {
+            openBookmarkLink(open.fallbackUrl);
+        }
+    }
 
     return (<>
         {isItemList && (
@@ -73,11 +95,12 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
             </ContextMenuItem>
         )}
 
-        {isItemList && node.kind === "link" && (
-            <ContextMenuItem onSelect={() => openBookmarkLink(node.url)}>
-                Open in new tab
-            </ContextMenuItem>
-        )}
+        <ContextMenuItem disabled={!open.enabled} onSelect={() => openSelection("tab")}>
+            {open.tabsLabel}
+        </ContextMenuItem>
+        <ContextMenuItem disabled={!open.enabled} onSelect={() => openSelection("window")}>
+            {open.windowLabel}
+        </ContextMenuItem>
 
         {isSearchResult && (
             <ContextMenuItem onSelect={() => showInTree(id)}>
@@ -85,7 +108,7 @@ function BookmarkContextMenuItems({ id, scope }: { id: BookmarkId; scope: Bookma
             </ContextMenuItem>
         )}
 
-        {isItemList && <ContextMenuSeparator />}
+        <ContextMenuSeparator />
 
         <ContextMenuItem onSelect={() => cut(target)}>
             Cut
