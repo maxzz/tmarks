@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Tmarks",
+  "version": "0.0.0",
+  "description": "Bookmarks manager. Opens bookmarks in new tabs or windows.",
+  "action": {
+    "default_title": "Open Tmarks"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

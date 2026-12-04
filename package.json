@@ -6,6 +6,7 @@
     "type": "module",
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.11",
+        "@types/chrome": "^0.3.9",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -54,6 +55,7 @@
         "tsc": "tsc -w --project tsconfig.app.json",
         "dev": "vite",
         "build": "tsc -b && upen && vite build",
+        "build:ext": "tsc -p extension/tsconfig.json && vite build --config extension/vite.config.ts",
         "preview": "vite preview",
         "check:tw": "node scripts/check-tailwind-class-order.mjs",
         "check:tw:fix": "node scripts/check-tailwind-class-order.mjs --fix",
