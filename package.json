@@ -1,6 +1,6 @@
 {
     "name": "tmarks",
-    "version": "0.26.3",
+    "version": "0.26.4",
     "description": "Bookmarks manager",
     "private": true,
     "type": "module",
@@ -56,7 +56,7 @@
         "tsc": "tsc -w --project tsconfig.app.json",
         "dev": "vite",
         "build": "tsc -b && upen && vite build",
-        "build:ext": "tsc -p extension/tsconfig.json && vite build --config extension/vite.config.ts",
+        "build:ext": "node extension/scripts/bump-version.mjs && tsc -p extension/tsconfig.json && vite build --config extension/vite.config.ts",
         "build:ext:icons": "node extension/scripts/build-icons.mjs",
         "preview": "vite preview",
         "check:tw": "node scripts/check-tailwind-class-order.mjs",

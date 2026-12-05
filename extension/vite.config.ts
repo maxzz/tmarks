@@ -3,7 +3,7 @@
 // It is the same app as the web build (`vite.config.ts`), with three differences:
 // - `@/platform/open-links` points at `extension/src/open-links.ts`, which uses the Chrome extension APIs.
 // - `extension/assets/` (manifest and background script) is copied to the output root.
-// - The version in the manifest is taken from package.json.
+// - The version in the manifest is taken from package.json. `build:ext` increments that version before this config loads.
 //
 // Everything extension-only lives in this `extension/` folder. The main app's `src/` does not import it.
 
