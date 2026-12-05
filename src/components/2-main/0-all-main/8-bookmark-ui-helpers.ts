@@ -1,4 +1,5 @@
 import { notice } from "@/ui/local-ui/7-toaster";
+import { openPages } from "@/platform/open-links";
 import { checkOpenableUrl, type OpenWhere } from "./8-open-links";
 
 /** Opens a bookmark in a new tab. Only web addresses are opened, so a bookmark cannot run `javascript:` code. */
@@ -11,30 +12,15 @@ export function openBookmarkLink(url: string): void {
         return;
     }
 
-    window.open(checked.href, "_blank", "noopener,noreferrer");
+    openBookmarkLinks([checked.href], "tab");
 }
 
 /**
- * Opens every address. `"tab"` asks for a new tab each. `"window"` asks for a separate window each:
- * a page cannot collect several addresses into one new window as tabs, the way Chrome's bookmark manager can,
- * so each address is requested as its own window.
- *
- * Browsers let one click open only one page unless the site may show pop-ups, and block the rest.
- * `noopener` would make `window.open` always return `null`, so it is left out and the opener is cut by hand
- * instead: a `null` result then means the page was blocked, and the user is told how to allow the rest.
+ * Opens every address in a new tab, or in new windows (see `@/platform/open-links`). When the browser blocks some
+ * pages, the user is told how to allow them.
  */
 export function openBookmarkLinks(urls: readonly string[], where: OpenWhere): void {
-    const features = where === "window" ? "popup" : "";
-    let blocked = 0;
-    for (const url of urls) {
-        const opened = window.open(url, "_blank", features);
-        if (opened) {
-            opened.opener = null;
-        } else {
-            blocked++;
-        }
-    }
-
+    const blocked = openPages(urls, where);
     if (blocked > 0) {
         const pages = blocked === 1 ? "1 page" : `${blocked} pages`;
         notice.info(`The browser blocked ${pages}. Allow pop-ups for this site (the icon at the right of the address bar), then try again.`);

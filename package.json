@@ -1,11 +1,13 @@
 {
     "name": "tmarks",
-    "version": "0.26.1",
+    "version": "0.26.5",
     "description": "Bookmarks manager",
     "private": true,
     "type": "module",
     "devDependencies": {
+        "@resvg/resvg-js": "^2.6.2",
         "@tailwindcss/forms": "^0.5.11",
+        "@types/chrome": "^0.3.9",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -54,6 +56,8 @@
         "tsc": "tsc -w --project tsconfig.app.json",
         "dev": "vite",
         "build": "tsc -b && upen && vite build",
+        "build:ext": "node extension/scripts/bump-version.mjs && tsc -p extension/tsconfig.json && vite build --config extension/vite.config.ts",
+        "build:ext:icons": "node extension/scripts/build-icons.mjs",
         "preview": "vite preview",
         "check:tw": "node scripts/check-tailwind-class-order.mjs",
         "check:tw:fix": "node scripts/check-tailwind-class-order.mjs --fix",
