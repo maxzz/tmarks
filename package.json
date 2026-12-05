@@ -1,6 +1,6 @@
 {
     "name": "tmarks",
-    "version": "0.26.4",
+    "version": "0.26.5",
     "description": "Bookmarks manager",
     "private": true,
     "type": "module",

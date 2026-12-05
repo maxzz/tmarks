@@ -12,6 +12,7 @@ import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { vendorCodeSplitting } from '../scripts/vendor-chunks.ts';
 
 const extensionDir = import.meta.dirname;
 const repoRoot = path.resolve(extensionDir, '..');
@@ -50,5 +51,10 @@ export default defineConfig({
     build: {
         outDir,
         emptyOutDir: true,
+        rolldownOptions: {
+            output: {
+                codeSplitting: vendorCodeSplitting,
+            },
+        },
     },
 });
